@@ -130,6 +130,7 @@ test.describe("public pages stay intact under the generated CSP", () => {
       await expect(page.getByRole("heading", { name: /Work with Doyel Labs/ })).toBeVisible();
       for (const host of ["doxiedrop.app", "routewage.com", "connectionloop.app", "baidesk.app"]) {
         await expect(page.locator(`#products a[href="https://${host}"]`)).toBeVisible();
+        await expect(page.locator(`#updates a[href^="https://${host}/"]`)).toBeVisible();
       }
       await context.close();
     }

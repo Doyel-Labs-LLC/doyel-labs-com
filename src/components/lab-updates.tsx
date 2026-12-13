@@ -5,6 +5,7 @@ import { products, type Product } from "@/lib/products";
 const updates: { key: Product["key"]; path: string; title: string }[] = [
   { key: "routewage", path: "/contact", title: "Request early access for your USPS routes" },
   { key: "doxiedrop", path: "/#levels", title: "Explore 50 levels across 14 destinations" },
+  { key: "connectionloop", path: "/", title: "See the whole family’s week on one calendar" },
   { key: "bai", path: "/#inside", title: "Preview the trading chart and journal" },
 ];
 
