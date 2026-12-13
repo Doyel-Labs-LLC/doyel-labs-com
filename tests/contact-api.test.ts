@@ -31,6 +31,20 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+it.each([
+  ["doxiedrop", "Doxie Drop"], ["connectionloop", "ConnectionLoop"],
+  ["routewage", "RouteWage"], ["bai", "BAI Desk"],
+])("identifies %s in the owner notification", async (key, product) => {
+  const sent = vi.fn(async (_url: string, _init: RequestInit) => new Response("{}", {status: 200}));
+  vi.stubGlobal("fetch", sent);
+  const response = await call(post({email: "demo@example.com", message: "Product question", projectType: `product-${key}`}));
+  expect(response.status).toBe(200);
+  const owner = JSON.parse(String(sent.mock.calls[0][1].body));
+  expect(owner.subject).toContain(product);
+  expect(owner.text).toContain(product);
+  expect(owner.html).toContain(product);
+});
+
 describe("visitor receipt", () => {
   it("sends the owner notification and a receipt that does not repeat the message", async () => {
     const calls: { body: { to: string[]; html: string; text: string; subject: string } }[] = [];

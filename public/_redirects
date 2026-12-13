@@ -5,8 +5,8 @@
 # in search results and inboxes for years.
 
 # ── Services → the two lanes ──────────────────────────────────
-/services                          /websites/                301
-/services/                         /websites/                301
+/services                          /#services                301
+/services/                         /#services                301
 /services/websites                 /websites/                301
 /services/websites/*               /websites/                301
 /services/custom-software          /software/                301

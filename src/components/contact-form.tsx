@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { buttonClass, textLink } from "@/components/button-styles";
 import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
-import { PROJECT_TYPES, LIMITS, EMAIL_RE } from "@/lib/contact-form";
+import { PRODUCT_TOPICS, SERVICE_TOPICS, LIMITS, EMAIL_RE, type ProjectType } from "@/lib/contact-form";
 import { site } from "@/lib/site";
 import { response } from "@/lib/offer";
 
@@ -23,10 +23,12 @@ type SubmitState =
  */
 export function ContactForm({
   compact = false,
+  initialTopic,
   firstFieldRef,
   onDone,
 }: {
   compact?: boolean;
+  initialTopic?: ProjectType;
   firstFieldRef?: React.RefObject<HTMLInputElement | null>;
   onDone?: () => void;
 }) {
@@ -37,7 +39,15 @@ export function ContactForm({
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const uid = useId();
   const pathname = usePathname();
-  const topic = pathname === "/websites/" ? "website" : pathname === "/software/" ? "custom" : "general";
+  const [topic, setTopic] = useState<ProjectType>(initialTopic ?? (
+    pathname === "/websites/" ? "website" : pathname === "/software/" ? "custom" : "general"
+  ));
+  const selectedProduct = PRODUCT_TOPICS.find(item => item.value === topic);
+  const prompt = selectedProduct ? `What would you like to ask about ${selectedProduct.label}?`
+    : topic === "website" ? "What should visitors be able to do on your site?"
+    : topic === "custom" || topic === "idea" ? "What would you like to make easier for your team?"
+    : topic === "maintenance" ? "What software do you use and where are you getting stuck?"
+    : "What would you like to discuss?";
   const errId = `${uid}-error`;
 
   function fieldError(field: "email" | "message", message: string) {
@@ -174,12 +184,15 @@ export function ContactForm({
 
       <Field label="What can we help with?" htmlFor={`${uid}-type`}>
         <div className="relative">
-          <select id={`${uid}-type`} name="projectType" defaultValue={topic} className={`${fieldClass} appearance-none pr-10`}>
-            {PROJECT_TYPES.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
+          <select id={`${uid}-type`} name="projectType" value={topic} onChange={(event) => setTopic(event.target.value as ProjectType)} className={`${fieldClass} appearance-none pr-10`}>
+            <option value="general">General inquiry</option>
+            <optgroup label="Products">
+              {PRODUCT_TOPICS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+              <option value="product">Other product question</option>
+            </optgroup>
+            <optgroup label="Services">
+              {SERVICE_TOPICS.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+            </optgroup>
           </select>
           <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-mute">
             <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
@@ -195,12 +208,18 @@ export function ContactForm({
           rows={compact ? 4 : 6}
           required
           maxLength={LIMITS.message}
-          placeholder="Which product or project would you like to discuss?"
+          placeholder={prompt}
           aria-invalid={invalidMessage || undefined}
           aria-describedby={invalidMessage ? errId : undefined}
           className={`${fieldClass} min-h-[120px] resize-y py-3`}
         />
       </Field>
+
+      {selectedProduct && (
+        <p role="status" className="text-sm leading-relaxed text-mute">
+          For help with {selectedProduct.label}, tell us which device you’re using. Please leave out passwords, account numbers and personal records.
+        </p>
+      )}
 
       <Field label="Good times for a call" htmlFor={`${uid}-times`} optional>
         <input

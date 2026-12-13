@@ -1,6 +1,6 @@
 import { products, type Product } from "@/lib/products";
 
-function ExternalArrow() {
+export function ExternalArrow() {
   return (
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none">
       <path d="M4 16 16 4M5 4h11v11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -21,7 +21,20 @@ function ProductArt({ product }: { product: Product }) {
       </div>
     );
   }
-  return <img className="product-image" src={img} alt={alt} width={w} height={h} decoding="async" />;
+  const desktop = product.key === "bai";
+  return (
+    <div className={desktop ? "device device--desktop" : "device device--laptop"} role="img" aria-label={alt}>
+      <div className="device-display">
+        <img src={img} alt="" width={w} height={h} decoding="async" />
+      </div>
+      <div className="device-base" />
+      {desktop && (
+        <div className="device-phone">
+          <img src="/media/home/bai-practice.png" alt="" width={780} height={1688} decoding="async" />
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function ProductCatalog() {
@@ -34,24 +47,26 @@ export function ProductCatalog() {
 
 function ProductCard({ p }: { p: Product }) {
   return (
-    <a href={p.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col rounded-xl" aria-label={`Visit ${p.name} at ${new URL(p.url).hostname} (opens in a new tab)`}>
+    <a href={p.url} target="_blank" rel="noopener noreferrer" className="reveal product-entry group flex flex-col rounded-xl" aria-label={`Visit ${p.name} at ${new URL(p.url).hostname} (opens in a new tab)`}>
       <div className={`prod-shot prod-shot--${p.key}`}>
         <ProductArt product={p} />
       </div>
-      <h3 className="mt-6 font-display text-[clamp(26px,3vw,34px)] font-medium leading-tight tracking-tight group-hover:text-accentInk">{p.name}</h3>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-muted">
-        <span className="flex items-center gap-2 font-semibold text-accentInk">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h3 className="font-display text-[clamp(26px,3vw,34px)] font-medium leading-tight tracking-tight group-hover:text-accentInk">{p.name}</h3>
+        <span className="flex items-center gap-2 text-[14px] font-semibold text-accentInk">
           <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${p.status === "Early access" ? "bg-rise" : "bg-[#ac7325]"}`} />
           {p.status}
         </span>
-        <span aria-hidden="true" className="h-3 w-px bg-line2" />
-        {p.meta}
       </div>
       <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-mute">{p.tagline}</p>
-      <span className="mt-auto flex items-center gap-2 pt-4 font-semibold text-accentInk group-hover:underline group-hover:underline-offset-4">
-        {new URL(p.url).hostname}
-        <ExternalArrow />
-      </span>
+      <div className="mt-auto pt-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+          <span className="flex items-center gap-2 font-semibold text-accentInk group-hover:underline group-hover:underline-offset-4">
+            {new URL(p.url).hostname}<ExternalArrow />
+          </span>
+          <span className="text-[14px] text-muted">{p.meta}</span>
+        </div>
+      </div>
     </a>
   );
 }

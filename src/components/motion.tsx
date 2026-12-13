@@ -3,27 +3,10 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-/**
- * Progressive motion for the marketing pages: scroll "paper folds", a
- * magnetic/tactile pointer, and a 3D tilt on hero photos.
- *
- * All of it is enhancement. The page is fully visible and usable with no
- * JavaScript and with reduced motion — styles here are only ever set at
- * runtime (never server-rendered), so no public page emits a style
- * attribute and the strict CSP is untouched.
- *
- * The reveal/pointer wiring re-runs on every client-side navigation (the
- * layout, and so this component, persists across routes), so folds on a
- * page reached via a link arm the same as on a fresh load.
- */
+/** Enhance visible content only. Reconnect when navigating between pages. */
 export function Motion() {
   const pathname = usePathname();
 
-  useEffect(() => {
-    document.documentElement.classList.add("js");
-  }, []);
-
-  // Per route: arm scroll folds and pointer micro-interactions.
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -39,17 +22,10 @@ export function Motion() {
           }
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.01, rootMargin: "0px 0px 32px 0px" },
     );
     reveals.forEach((el) => io.observe(el));
-    const foldFallback = window.setTimeout(
-      () => reveals.forEach((el) => el.classList.add("in")),
-      2600,
-    );
-    cleanups.push(() => {
-      io.disconnect();
-      window.clearTimeout(foldFallback);
-    });
+    cleanups.push(() => io.disconnect());
 
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       for (const el of Array.from(document.querySelectorAll<HTMLElement>(".magnetic"))) {

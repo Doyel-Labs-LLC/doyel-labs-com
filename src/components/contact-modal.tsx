@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { buttonClass } from "@/components/button-styles";
 import { ContactForm } from "@/components/contact-form";
+import type { ProjectType } from "@/lib/contact-form";
 import { response } from "@/lib/offer";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { site } from "@/lib/site";
@@ -15,10 +16,12 @@ import { site } from "@/lib/site";
  */
 export function ContactWidget({
   label = "Contact us",
+  initialTopic,
   variant = "primary",
   size = "regular",
 }: {
   label?: string;
+  initialTopic?: ProjectType;
   variant?: "primary" | "ghost";
   size?: "regular" | "small";
 }) {
@@ -45,7 +48,7 @@ export function ContactWidget({
           <path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      {open ? <Modal onClose={close} /> : null}
+      {open ? <Modal onClose={close} initialTopic={initialTopic} /> : null}
     </>
   );
 }
@@ -53,7 +56,7 @@ export function ContactWidget({
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
 
-function Modal({ onClose }: { onClose: () => void }) {
+function Modal({ onClose, initialTopic }: { onClose: () => void; initialTopic?: ProjectType }) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
 
@@ -136,7 +139,7 @@ function Modal({ onClose }: { onClose: () => void }) {
           .
         </p>
         <div className="mt-7">
-          <ContactForm compact firstFieldRef={firstFieldRef} onDone={onClose} />
+          <ContactForm compact initialTopic={initialTopic} firstFieldRef={firstFieldRef} onDone={onClose} />
         </div>
       </div>
     </div>,

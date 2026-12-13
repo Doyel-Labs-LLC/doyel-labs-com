@@ -3,20 +3,13 @@ import type { ReactNode } from "react";
 import { ANALYTICS_ORIGIN } from "@/lib/analytics-config";
 import { companyLegal, site } from "@/lib/site";
 import { response } from "@/lib/offer";
-import { buttonClass, textLink } from "@/components/button-styles";
+import { buttonClass } from "@/components/button-styles";
 import { ContactWidget } from "@/components/contact-modal";
 import { MobileNav } from "@/components/mobile-nav";
 import { NavLinks } from "@/components/nav-links";
-import { Illus } from "@/components/illus";
+import { services } from "@/lib/navigation";
+import { products } from "@/lib/products";
 import { Photo } from "@/components/photo";
-
-export const nav = [
-  { href: "/#products", label: "Products" },
-  { href: "/work/", label: "Client work" },
-  { href: "/software/", label: "Custom software" },
-  { href: "/websites/", label: "Websites" },
-  { href: "/about/", label: "About" },
-];
 
 /** Four-square logo mark, matching the physical icon. */
 export function LogoMark({ size = 22, className = "" }: { size?: number; className?: string }) {
@@ -37,90 +30,70 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-line bg-bg md:bg-bg/80 md:backdrop-blur-lg md:backdrop-saturate-150">
       <div className="mx-auto flex h-[72px] max-w-band items-center justify-between px-6 md:px-10">
         <Link href="/" className="group flex items-center gap-3 rounded-md" aria-label="Doyel Labs — home">
-          <LogoMark size={24} />
-          <span className="wordmark text-[13px] text-ink transition-colors group-hover:text-accent" translate="no">
+          <LogoMark size={28} />
+          <span className="wordmark text-[14px] text-ink transition-colors group-hover:text-accent" translate="no">
             Doyel Labs
           </span>
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-6 text-[15px] font-medium text-mute lg:flex xl:gap-8">
-          <NavLinks items={nav} />
-          <ContactWidget label="Contact us" size="small" />
-        </nav>
-        <MobileNav items={nav} />
+        <NavLinks />
+        <div className="hidden lg:block">
+          <ContactWidget label="Contact" size="small" />
+        </div>
+        <MobileNav />
       </div>
     </header>
   );
 }
 
-/** The "who answers" block. Every page, above the footer links. */
-export function WhoAnswers() {
-  return (
-    <div className="who-answers rounded-panel p-7 shadow-card md:p-10">
-      <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_160px]">
-        <div>
-          <Eyebrow>Contact Doyel Labs</Eyebrow>
-          <p className="mt-4 font-display text-h2Sm text-ink md:text-[36px] md:leading-[1.12]">
-            Questions about a product <span className="text-accent">or a project?</span>
-          </p>
-          <p className="mt-4 max-w-prose text-small text-mute">
-            Call{" "}
-            <a href={site.phoneHref} className={`${textLink} whitespace-nowrap`}>
-              {site.phone}
-            </a>{" "}
-            {site.hours}. Or email{" "}
-            <a href={`mailto:${site.supportEmail}`} className={textLink}>
-              {site.supportEmail}
-            </a>{" "}
-            and we’ll reply personally {response.window}, {response.usually}.
-          </p>
-        </div>
-        <Illus name="answer" decorative className="hidden max-w-[200px] md:block" />
-      </div>
-    </div>
-  );
-}
-
-const footerLinks = [...nav, { href: "/how-we-work/", label: "How we work" }, { href: "/contact/", label: "Contact" }, { href: "/security/", label: "Security" }, { href: "/legal/terms/", label: "Legal" }];
+const footerGroups = [
+  { title: "Products", links: products.map(p => ({ href: p.url, label: p.name })) },
+  { title: "Services", links: services },
+  { title: "Studio", links: [
+    { href: "/about/", label: "About" },
+    { href: "/work/", label: "Our Work" },
+    { href: "/#updates", label: "From the Lab" },
+    { href: "/contact/", label: "Contact" },
+  ] },
+];
 
 export function Footer() {
-  const year = new Date().getFullYear();
   return (
-    <footer className="mt-28 md:mt-36">
-      <div className="mx-auto max-w-band px-6 pb-12 md:px-10">
-        <WhoAnswers />
-        <div className="mt-12 flex flex-col gap-8 border-t border-line pt-10 lg:flex-row lg:items-start lg:justify-between">
+    <footer className="site-footer mt-24 md:mt-32">
+      <div className="mx-auto max-w-band px-6 pb-8 pt-14 md:px-10 md:pt-20">
+        <div className="grid gap-12 lg:grid-cols-[2fr_3fr]">
           <div>
-            <span className="flex items-center gap-2.5 text-ink">
-              <LogoMark size={20} />
-              <span className="wordmark text-[12px]" translate="no">
-                Doyel Labs
-              </span>
-            </span>
-            <p className="mt-3 text-[15px] text-mute">{site.city}</p>
-            <p className="mt-1 text-[15px] text-mute">
-              <a href={site.phoneHref} className="whitespace-nowrap hover:text-accent">
-                {site.phone}
-              </a>{" "}
-              · {site.hoursShort}
-            </p>
+            <Link href="/" className="inline-flex items-center gap-3" aria-label="Doyel Labs home">
+              <LogoMark size={26} />
+              <span className="wordmark text-[14px]">Doyel Labs</span>
+            </Link>
+            <p className="mb-6 mt-2 text-sm text-white/70">{site.city}</p>
+            <a href={`mailto:${site.supportEmail}`} className="font-display text-[clamp(19px,3vw,26px)]">{site.supportEmail}</a>
+            <p className="mt-3"><a href={site.phoneHref}>{site.phone}</a></p>
+            <p className="mt-1 text-sm text-white/70">{site.hoursShort}</p>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-7 gap-y-3 text-[15px] text-mute sm:grid-cols-4">
-            {footerLinks.map((n) => (
-              <Link key={n.href} href={n.href} className="transition-colors hover:text-accent">
-                {n.label}
-              </Link>
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {footerGroups.map(({title, links}) => (
+              <div key={title} className="last:max-sm:col-span-2 last:max-sm:grid last:max-sm:grid-cols-2 last:max-sm:gap-x-8">
+                <p className="col-span-full mb-3 text-xs font-semibold uppercase tracking-eyebrow text-[#ffda9f]">{title}</p>
+                {links.map(({href, label}) => href.startsWith("https:") ? (
+                  <a className="footer-link" key={href} href={href} target="_blank" rel="noopener noreferrer">
+                    {label}<span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : <Link className="footer-link" key={href} href={href}>{label}</Link>)}
+              </div>
             ))}
           </nav>
         </div>
-        <p className="mt-10 max-w-prose text-[13px] leading-relaxed text-muted">
-          © {year} {site.company}. {companyLegal} Terms and privacy notices are under review by counsel.
+        <div className="mt-12 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/20 pt-6 text-sm [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
+          <span className="mr-auto max-sm:w-full">© {new Date().getFullYear()} {site.company}</span>
+          <Link href="/security/">Security</Link>
+          <Link href="/legal/privacy/">Privacy</Link>
+          <Link href="/legal/terms/">Terms</Link>
+          <a href={`${ANALYTICS_ORIGIN}/admin/analytics/`}>Owner login</a>
+        </div>
+        <p className="mt-3 max-w-4xl text-[13px] leading-relaxed text-white/70">
+          {companyLegal} Terms and privacy notices are under review by counsel.
         </p>
-        <a
-          href={`${ANALYTICS_ORIGIN}/admin/analytics/`}
-          className="mt-2 inline-flex min-h-11 items-center text-[13px] text-muted hover:text-accent"
-        >
-          Owner login
-        </a>
       </div>
     </footer>
   );

@@ -33,6 +33,14 @@ test.describe("public pages stay intact under the generated CSP", () => {
       expect(response?.headers()["x-frame-options"]).toBe("DENY");
 
       await page.evaluate(async () => {
+        // Bring lazy images into the viewport before awaiting their decoders.
+        for (const img of document.images) {
+          if (img.loading === "lazy") {
+            img.scrollIntoView({ block: "center" });
+            await img.decode().catch(() => undefined);
+          }
+        }
+        window.scrollTo(0, 0);
         await Promise.all([...document.images].map((img) => img.decode().catch(() => undefined)));
         await Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined)));
         const height = document.documentElement.scrollHeight;
@@ -71,18 +79,43 @@ test.describe("public pages stay intact under the generated CSP", () => {
     });
   }
 
+  test("visitors can navigate services by keyboard and start a project inquiry", async ({ page }) => {
+    await page.goto(base, { waitUntil: "networkidle" });
+    const menu = page.locator("header summary");
+    await menu.press("Enter");
+    await page.keyboard.press("Tab");
+    await expect(page.locator("header").getByRole("link", { name: "Custom software" })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await expect(page.locator("header details")).not.toHaveAttribute("open");
+    await page.getByRole("link", { name: "From the Lab" }).first().click();
+    await expect(page.locator("#updates h2")).toBeInViewport();
+    const trigger = page.getByRole("button", { name: "Discuss a project" });
+    await trigger.click();
+    await expect(page.getByRole("combobox")).toHaveValue("idea");
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  });
+
   test("mobile visitors can browse products and ask a product question", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(base + "/about/", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Open menu" }).click();
-    await page.getByRole("navigation", { name: "Menu" }).getByText("Products").click();
+    const drawer = page.getByRole("navigation", { name: "Menu" });
+    await drawer.getByText("Services", { exact: true }).click();
+    await expect(drawer.getByRole("link", { name: "Business websites" })).toBeVisible();
+    await drawer.getByText("Products").click();
     await expect(page).toHaveURL(base + "/#products");
     await expect(page.locator("#products h2")).toBeInViewport();
     await page.locator("footer").getByRole("link", { name: "Contact", exact: true }).click();
     const topic = page.getByRole("combobox");
     await expect(topic).toHaveValue("general");
-    await topic.selectOption("product");
-    await expect(topic).toHaveValue("product");
+    for (const label of ["Doxie Drop", "RouteWage", "ConnectionLoop", "BAI Desk"]) {
+      await topic.selectOption({ label });
+      await expect(page.locator("textarea")).toHaveAttribute("placeholder", `What would you like to ask about ${label}?`);
+    }
+    await topic.selectOption("custom");
+    await expect(topic).toHaveValue("custom");
     await page.locator("footer").getByRole("link", { name: "How we work" }).click();
     await expect(page).toHaveURL(base + "/how-we-work/");
   });

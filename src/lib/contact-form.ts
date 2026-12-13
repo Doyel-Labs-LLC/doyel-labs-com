@@ -7,25 +7,32 @@
  * browser, in the Next build, and in the Cloudflare Workers runtime.
  */
 
-export const PROJECT_TYPES = [
-  { value: "general", label: "General inquiry" },
-  { value: "product", label: "A Doyel Labs product" },
+import { products } from "./products";
+
+export const PRODUCT_TOPICS = products.map(({ key, name }) => ({
+  value: `product-${key}` as const,
+  label: name,
+}));
+
+export const SERVICE_TOPICS = [
   { value: "custom", label: "Custom software" },
   { value: "website", label: "A business website" },
   { value: "maintenance", label: "Help with existing software" },
-  { value: "idea", label: "An idea I’d like to discuss" },
+  { value: "idea", label: "A project I’d like to discuss" },
+] as const;
+
+export const PROJECT_TYPES = [
+  { value: "general", label: "General inquiry" },
+  { value: "product", label: "Product inquiry" },
+  ...PRODUCT_TOPICS,
+  ...SERVICE_TOPICS,
 ] as const;
 
 export type ProjectType = (typeof PROJECT_TYPES)[number]["value"];
 
-export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
-  product: "Product inquiry",
-  website: "Website",
-  custom: "Custom software",
-  idea: "Needs scoping",
-  maintenance: "Existing software",
-  general: "General",
-};
+export const PROJECT_TYPE_LABELS = Object.fromEntries(
+  PROJECT_TYPES.map(({value, label}) => [value, label]),
+) as Record<ProjectType, string>;
 
 export const LIMITS = {
   name: 100,

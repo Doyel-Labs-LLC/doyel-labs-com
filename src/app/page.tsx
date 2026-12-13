@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Body, Eyebrow, GhostLink, H2, Page, Section, Split } from "@/components/chrome";
 import { textLink } from "@/components/button-styles";
 import { ContactWidget } from "@/components/contact-modal";
+import { LabUpdates } from "@/components/lab-updates";
 import { ProductCatalog } from "@/components/product-card";
 import { customSoftware, websiteBuild } from "@/lib/offer";
 import { development, site, studioTitle } from "@/lib/site";
@@ -16,7 +17,9 @@ export default function Home() {
   return (
     <Page>
       <section className="studio-hero">
-        <img className="studio-landscape" src="/media/generated/about-casper.jpg" srcSet="/media/generated/about-casper.webp 960w, /media/generated/about-casper.jpg 1600w" sizes="100vw" alt="" width="1600" height="1200" fetchPriority="high" />
+        <div className="studio-view" aria-hidden="true">
+          <img className="studio-landscape" src="/media/generated/about-casper.jpg" srcSet="/media/generated/about-casper.webp 960w, /media/generated/about-casper.jpg 1600w" sizes="100vw" alt="" width="1600" height="1200" fetchPriority="high" />
+        </div>
         <p className="hero-in hero-in--1 text-[12px] font-semibold uppercase tracking-[0.18em]">
           <span className="accent-bar" aria-hidden="true" />
           Independent software studio
@@ -25,7 +28,7 @@ export default function Home() {
           Software for <br /><em>work &amp; play.</em>
         </h1>
         <p className="hero-in hero-in--3 mt-6 max-w-[460px] text-[18px] leading-relaxed md:text-lead">
-          Doyel Labs makes software for running a business, organizing family life and taking a break.
+          From postal routes to family calendars, Doyel Labs makes software for the workday and the hours in between.
         </p>
         <div className="hero-in hero-in--4 mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] sm:gap-x-7 sm:text-base">
           <a href="#products" className="inline-flex min-h-12 items-center gap-3 rounded-full bg-surface px-4 sm:px-6 font-semibold text-ink transition-colors hover:bg-white">
@@ -48,12 +51,35 @@ export default function Home() {
       </section>
 
       <section id="products" className="scroll-mt-[-23px] pt-12 md:pt-16">
-        <div className="mb-9 flex items-center gap-8">
+        <div className="mb-9 flex flex-wrap items-center gap-3 md:gap-8">
           <h2 className="font-display text-h2Sm md:text-h2">Our products</h2>
           <span className="h-px flex-1 bg-line2" />
+          <a href="#updates" className="text-[15px] font-semibold text-accentInk hover:underline">From the Lab <span aria-hidden="true">↓</span></a>
         </div>
         <ProductCatalog />
       </section>
+
+      <LabUpdates />
+
+      <Section className="reveal">
+        <Split reverse visual={
+          <img src="/media/generated/work-steadfast-context.webp" alt="A delivery vehicle on an open Montana highway at sunrise"
+            width={960} height={720} loading="lazy" className="w-full rounded-card shadow-lift" />
+        }>
+          <Eyebrow>Our story</Eyebrow>
+          <H2>It started with <em>a postal route.</em></H2>
+          <Body>
+            At SteadFast Transportation, the payroll team had to check each driver’s pay against the wage rate for their route. We built a workspace where staff can review exceptions and prepare pay stubs before payday.
+          </Body>
+          <Body>
+            Our founder, {site.founder}, also owns SteadFast. What we learned there shaped RouteWage, one of four products we develop in {site.city}.
+          </Body>
+          <div className="mt-7 flex flex-wrap items-center gap-5">
+            <GhostLink href="/about/" small>About Doyel Labs</GhostLink>
+            <Link href="/work/" className={textLink}>SteadFast case study</Link>
+          </div>
+        </Split>
+      </Section>
 
       <Section id="services" className="reveal studio-services">
         <div>
@@ -61,7 +87,7 @@ export default function Home() {
           <H2>Work with <em>Doyel Labs.</em></H2>
           <Body>{development}</Body>
           <div className="mt-7 flex flex-wrap items-center gap-5">
-            <ContactWidget label="Discuss a project" />
+            <ContactWidget label="Discuss a project" initialTopic="idea" />
             <Link href="/how-we-work/" className={textLink}>How we work</Link>
           </div>
         </div>
@@ -79,20 +105,6 @@ export default function Home() {
         </div>
       </Section>
 
-      <Section className="reveal">
-        <Split reverse visual={
-          <img src="/media/websites/steadfast-hero-v2-1120.webp" alt="SteadFast Transportation website"
-            width={1120} height={630} className="w-full rounded-card shadow-lift" />
-        }>
-          <Eyebrow>Client work</Eyebrow>
-          <h2 className="mt-4 font-display text-h2Sm lg:text-h2">SteadFast Transportation</h2>
-          <Body>
-            This Montana operator needed a way to check driver wages and prepare pay runs. We built a private payroll workspace alongside its public website.
-          </Body>
-          <p className="mt-4 text-sm text-muted">Doyel Labs’ founder also owns SteadFast Transportation.</p>
-          <div className="mt-7"><GhostLink href="/work/" small>Read the case study</GhostLink></div>
-        </Split>
-      </Section>
     </Page>
   );
 }

@@ -13,6 +13,12 @@ test.beforeAll(async ({ request }) => {
   cloudflareScript = await response.text();
   expect(cloudflareScript.length).toBeLessThan(262144);
 });
+async function openServices(page: Page) {
+  if (!await page.locator("header details[open]").count()) await page.locator("header summary").click();
+}
+function websiteLink(page: Page) {
+  return page.locator('header a[href="/websites/"]').first();
+}
 async function settleCollectors(page: Page) {
   // Intercepted keepalive fetches receive 202 but Chromium does not emit
   // requestfinished until document teardown. Use bounded observation, not
@@ -69,7 +75,8 @@ test("only one selected collector loads on canonical public pages and survives p
     await expect.poll(() => beacons.length).toBeGreaterThan(0);
   }
   await page.evaluate(() => { (window as Window & { testDocument?: string }).testDocument = "public"; });
-  await page.locator('header a[href="/websites/"]').first().click();
+  await openServices(page);
+  await websiteLink(page).click();
   await expect(page).toHaveURL("https://doyel-labs.com/websites/");
   expect(await page.evaluate(() => (window as Window & { testDocument?: string }).testDocument)).toBe("public");
   await expect(page.locator(selector)).toHaveCount(analytics.provider === "none" ? 0 : 1);
@@ -174,13 +181,15 @@ test("location beacon counts published SPA path changes only, with no cookies, r
   if (locationAnalyticsEnabled) await expect.poll(() => locations.length).toBe(1);
   await settleCollectors(page);
   expect(locations.map((event) => JSON.parse(event.body))).toEqual(locationAnalyticsEnabled ? [{ path: "/" }] : []);
-  await page.locator('header a[href="/websites/"]').first().hover();
+  await openServices(page);
+  await websiteLink(page).hover();
   await settleCollectors(page);
   expect(locations.length).toBe(locationAnalyticsEnabled ? 1 : 0);
   await page.evaluate(() => { history.pushState(null, "", "/?changed=query#another"); });
   await settleCollectors(page);
   expect(locations.length).toBe(locationAnalyticsEnabled ? 1 : 0);
-  await page.locator('header a[href="/websites/"]').first().click();
+  await openServices(page);
+  await websiteLink(page).click();
   await expect(page).toHaveURL("https://doyel-labs.com/websites/");
   if (locationAnalyticsEnabled) await expect.poll(() => locations.length).toBe(2);
   await settleCollectors(page);
@@ -205,7 +214,8 @@ for (const signal of ["globalPrivacyControl", "doNotTrack"]) {
     }, signal);
     const { locations } = await mockSite(page);
     await page.goto("https://doyel-labs.com/");
-    await page.locator('header a[href="/websites/"]').first().click();
+    await openServices(page);
+    await websiteLink(page).click();
     await expect(page).toHaveURL("https://doyel-labs.com/websites/");
     await settleCollectors(page);
     expect(locations).toEqual([]);
@@ -222,7 +232,8 @@ test("failed location delivery never retries or blocks public navigation", async
   await page.goto("https://doyel-labs.com/");
   if (locationAnalyticsEnabled) await expect.poll(() => attempts).toBe(1);
   await settleCollectors(page);
-  await page.locator('header a[href="/websites/"]').first().click();
+  await openServices(page);
+  await websiteLink(page).click();
   await expect(page).toHaveURL("https://doyel-labs.com/websites/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   if (locationAnalyticsEnabled) await expect.poll(() => attempts).toBe(2);

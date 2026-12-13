@@ -59,12 +59,12 @@ export default function About() {
             </div>
             <div className="hero-in hero-in--2">
               <H1>
-                A studio in <span className="text-accent">Wyoming.</span>
+                Our roots in <span className="text-accent">Wyoming.</span>
               </H1>
             </div>
             <div className="hero-in hero-in--3">
               <Lead>
-                In {site.founded}, {site.founder} started {site.companyShort} in {site.city}. Our products range from payroll software for postal contractors to a mobile game starring a dachshund.
+                In {site.founded}, {site.founder} opened {site.companyShort} in {site.city}. We develop our own products here and work directly with businesses across the United States.
               </Lead>
             </div>
             <div className="hero-in hero-in--4 mt-8 flex flex-wrap items-center gap-3">
@@ -83,20 +83,32 @@ export default function About() {
       <Section className="reveal" id="why">
         <Split reverse visual={<Photo name="work-steadfast-context" fallback="flow" alt="A delivery vehicle on a Montana highway at dawn" />}>
           <Eyebrow>Where we started</Eyebrow>
-          <H2>Payroll on a postal route.</H2>
+          <H2>From one operator to many.</H2>
           <Body>
-            Our founder also owns SteadFast Transportation. The company needed a way to check wages, prepare pay runs and keep records for its USPS delivery routes. Those needs shaped the payroll workspace we built for SteadFast.
+            At SteadFast Transportation, a company our founder also owns, drivers cover rural USPS routes across Montana and North Dakota. Before payday, staff need to check daily rates against wage requirements, review exceptions and prepare pay stubs.
           </Body>
           <Body>
-            Today we’re developing RouteWage for other route operators. We’re also exploring different parts of daily life with ConnectionLoop, BAI Desk and Doxie Drop.
+            We brought those steps together in a private workspace. That experience led us to develop RouteWage for other postal contractors who face the same questions every pay period.
           </Body>
           <div className="mt-6"><Link href="/work/" className={link}>Read the SteadFast story</Link></div>
         </Split>
       </Section>
 
+      <Section className="reveal" rule>
+        <Eyebrow>What guides us</Eyebrow>
+        <H2>Start with a specific moment.</H2>
+        <Body>
+          A parent needs to find the new pickup time in a long group chat. A trader wants to see what an automated rule would do in practice mode. Someone has five minutes to spare and a high score to beat.
+        </Body>
+        <Body>
+          Those moments give ConnectionLoop, BAI Desk and Doxie Drop different priorities. We give each product its own identity and a dedicated site where you can follow its progress.
+        </Body>
+        <div className="mt-6"><Link href="/#updates" className={link}>Read updates from the Lab</Link></div>
+      </Section>
+
       <Section className="reveal" id="ai" tone="warm">
         <Eyebrow>How we use AI</Eyebrow>
-        <H2>Development and personal support.</H2>
+        <H2>What AI does and where we step in.</H2>
         <Body>{development}</Body>
         <div className="mt-6"><Link href="/how-we-work/" className={link}>How client projects work</Link></div>
       </Section>

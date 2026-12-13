@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LogoMark } from "@/components/chrome";
-import { ContactWidget } from "@/components/contact-modal";
+import { navigation } from "@/lib/navigation";
+import { buttonClass } from "@/components/button-styles";
 import { lockPageScroll } from "@/lib/scroll-lock";
 import { site } from "@/lib/site";
 
@@ -36,11 +37,7 @@ import { site } from "@/lib/site";
  * The desktop nav is rendered separately in chrome.tsx; this component
  * only shows on `lg:hidden` viewports.
  */
-export function MobileNav({
-  items,
-}: {
-  items: { href: string; label: string }[];
-}) {
+export function MobileNav() {
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
@@ -138,7 +135,21 @@ export function MobileNav({
                 Menu
               </p>
               <ul className="mt-4 space-y-1">
-                {items.map((n) => {
+                {navigation.map((n) => {
+                  if (n.children) return (
+                    <li key={n.href} className="border-b border-line">
+                      <details className="service-menu">
+                        <summary className="py-4 font-display text-[26px] font-medium tracking-tight">
+                          {n.label}<Arrow />
+                        </summary>
+                        <ul className="pb-3 pl-4">
+                          {n.children.map(item => (
+                            <MobileSubLink key={item.href} {...item} onNavigate={() => setOpen(false)} />
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  );
                   const active =
                     pathname === n.href ||
                     (n.href !== "/" && pathname.startsWith(n.href));
@@ -167,25 +178,8 @@ export function MobileNav({
 
             {/* Contact CTA — the primary conversion action */}
             <div className="mt-8">
-              <ContactWidget label="Contact us" variant="primary" />
+              <Link className={buttonClass("primary")} href="/contact/" onClick={() => setOpen(false)}>Contact</Link>
             </div>
-
-            {/* Explore section — the deeper pages */}
-            <nav aria-label="Explore" className="mt-10">
-              <p className="text-[13px] font-semibold text-muted">
-                Explore
-              </p>
-              <ul className="mt-4 space-y-0.5">
-                {EXPLORE_LINKS.map((n) => (
-                  <MobileSubLink
-                    key={n.href}
-                    href={n.href}
-                    label={n.label}
-                    onNavigate={() => setOpen(false)}
-                  />
-                ))}
-              </ul>
-            </nav>
 
             {/* Support section — utility + legal */}
             <nav aria-label="More" className="mt-8">
@@ -255,23 +249,12 @@ export function MobileNav({
   );
 }
 
-/**
- * "Explore" section of the drawer — the pages you might want to look
- * at without them cluttering the top-level nav. Kept in this file so
- * the mobile drawer owns its own IA independently of the desktop
- * footer.
- */
-const EXPLORE_LINKS = [
-  { href: "/how-we-work/", label: "How we work" },
-  { href: "/contact/", label: "Contact" },
-  { href: "/websites/#pricing", label: "Website pricing" },
-  { href: "/websites/#faq", label: "Website FAQ" },
-];
-
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
+  'a[href], summary, button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
 
 const SUPPORT_LINKS = [
+  { href: "/#updates", label: "From the Lab" },
+  { href: "/legal/privacy/", label: "Privacy" },
   { href: "/security/", label: "Security" },
   { href: "/legal/terms/", label: "Legal" },
 ];
