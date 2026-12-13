@@ -44,10 +44,15 @@ test("public pages and contact keep their existing routing without analytics con
   }
   const contact = await request.get(`${base}/api/contact`);
   expect(contact.status()).toBe(405);
-  const invalid = await request.post(`${base}/api/contact`, {
+  // Wrangler derives CF_PAGES_BRANCH from Git. On master the function
+  // accepts only public origins, even when the test server is local.
+  const malformedRequest = (origin: string) => request.post(`${base}/api/contact`, {
     data: Buffer.from("not-json"),
-    headers: { "Content-Type": "application/json", Origin: "http://127.0.0.1:3192" },
+    headers: { "Content-Type": "application/json", Origin: origin },
   });
+  const forbidden = await malformedRequest("https://unrelated.invalid");
+  expect(forbidden.status()).toBe(403);
+  const invalid = await malformedRequest("https://doyel-labs.com");
   expect(invalid.status()).toBe(400);
   expect(await invalid.json()).toEqual({ error: "Invalid JSON body." });
   const legacy = await request.get(`${base}/founder/`, { maxRedirects: 0 });
