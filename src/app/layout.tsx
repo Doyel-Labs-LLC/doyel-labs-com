@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@/components/analytics";
 import { Motion } from "@/components/motion";
-import { promise, site } from "@/lib/site";
+import { site, studioDescription, studioTitle } from "@/lib/site";
 import { carePlan, customSoftware, websiteBuild } from "@/lib/offer";
 
 /**
@@ -30,27 +30,21 @@ const figtree = localFont({
   fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica", "Arial", "sans-serif"],
 });
 
-/** Search-facing description. One plain sentence about what Doyel Labs
- * is and who it serves. Every page defers to this framing. */
-const searchDescription =
-  `${site.company} builds websites and custom software for businesses, from ${site.city}. ` +
-  `A five-page website is ${websiteBuild.priceLabel}, live in ${websiteBuild.turnaround}. ` +
-  `Custom software is quoted in writing. You talk to a person, not a chatbot.`;
-
 export const metadata: Metadata = {
   title: {
-    default: `${site.company} — Websites and custom software. Real people build it.`,
+    default: studioTitle,
     template: `%s · ${site.companyShort}`,
   },
-  description: searchDescription,
+  description: studioDescription,
   keywords: [
-    "website design",
-    "small business website",
-    "custom software development",
-    "internal tools",
-    "payroll workspace",
-    "Casper Wyoming web design",
     "Doyel Labs",
+    "RouteWage",
+    "Doxie Drop",
+    "ConnectionLoop",
+    "BAI Desk",
+    "independent software studio",
+    "custom software development",
+    "Casper Wyoming",
   ],
   authors: [{ name: site.company, url: `https://${site.domain}/` }],
   creator: site.company,
@@ -58,8 +52,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(`https://${site.domain}`),
   alternates: { canonical: `https://${site.domain}/` },
   openGraph: {
-    title: `${site.company} — Real people build it. A real person answers.`,
-    description: searchDescription,
+    title: studioTitle,
+    description: studioDescription,
     type: "website",
     url: `https://${site.domain}/`,
     siteName: site.company,
@@ -68,8 +62,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.company} — Websites and custom software`,
-    description: searchDescription,
+    title: studioTitle,
+    description: studioDescription,
     images: [`https://${site.domain}/opengraph-image`],
   },
   robots: {
@@ -110,8 +104,7 @@ const orgSchema = {
   name: site.company,
   alternateName: site.companyShort,
   legalName: site.company,
-  description: searchDescription,
-  slogan: promise.headline,
+  description: studioDescription,
   url: `https://${site.domain}/`,
   logo: { "@type": "ImageObject", url: `https://${site.domain}/apple-touch-icon.png`, width: 180, height: 180 },
   image: `https://${site.domain}/opengraph-image`,
@@ -127,7 +120,7 @@ const orgSchema = {
     opens: "09:00",
     closes: "18:00",
   },
-  knowsAbout: ["Website development", "Custom software development", "Internal tools", "Payroll workspaces", "API integrations", "Software maintenance"],
+  knowsAbout: ["Mobile apps", "Game development", "Website development", "Custom software development", "Internal tools", "Payroll workspaces", "API integrations", "Software maintenance"],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Doyel Labs services",
@@ -160,7 +153,7 @@ const websiteSchema = {
   "@id": `https://${site.domain}/#website`,
   url: `https://${site.domain}/`,
   name: site.company,
-  description: searchDescription,
+  description: studioDescription,
   publisher: { "@id": `https://${site.domain}/#organization` },
   inLanguage: "en-US",
 };
@@ -191,16 +184,6 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-bg font-sans text-ink antialiased">
-        {/* Branded preloader. Self-dismisses via CSS, so it clears without
-         * JS; the motion script lifts it sooner on load. */}
-        <div id="preloader" aria-hidden="true">
-          <div className="preloader-mark">
-            <span />
-            <span />
-            <span />
-            <span />
-          </div>
-        </div>
         {/* Paper-grain texture over the whole page. */}
         <div className="grain" aria-hidden="true" />
         <a

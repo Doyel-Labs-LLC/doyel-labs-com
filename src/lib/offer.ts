@@ -13,13 +13,13 @@ export const websiteBuild = {
   priceLabel: "$1,299",
   terms: "one-time",
   deposit: 650,
-  depositLabel: "$650 to start, $650 at launch",
+  depositLabel: "$650 to start, balance at launch",
   pages: 5,
   turnaround: "three business days",
   turnaroundNote:
-    "The clock starts when your content is in hand — logo, hours, photos, and a paragraph per page. Not when the deposit is paid.",
+    "The three business days start when we have your logo, hours, photos and a paragraph for each page.",
   includes: [
-    "Five pages: home, about, services, contact, plus one of your choice.",
+    "Home, About, Services, Contact and a fifth page of your choice.",
     "Your own domain, on your own registrar. You own the site and the code.",
     "A contact form that delivers to your inbox. Phone and email links that work on a tap.",
     "Mobile-first, fast, and accessible. Built to open in under two seconds on a phone.",
@@ -33,13 +33,13 @@ export const carePlan = {
   price: 99,
   priceLabel: "$99",
   terms: "per month, optional",
-  cancel: "Cancel any month. The site stays yours; we hand over the files.",
+  cancel: "Cancel any month. We’ll give you the site files to take with you.",
   editsLimit: "up to 30 minutes of work per week",
   includes: [
     "Hosting, TLS certificate, and backups.",
     "Uptime monitoring, so we usually know before you do.",
-    "Small edits included: text, prices, hours, photos — up to 30 minutes of work per week. Larger changes are quoted first.",
-    "One person to call. Same number, same hours.",
+    "Up to 30 minutes of edits each week for text, prices, hours or photos. We quote larger changes first.",
+    "Direct support by phone or email.",
   ],
 } as const;
 
@@ -56,7 +56,7 @@ export const customSoftware = {
   fromLabel: "from $4,000",
   terms: "quoted per project",
   steps: [
-    "A one-hour orientation call with a real person — Zoom or phone. Listening, not pitching. No obligation.",
+    "A one-hour call by phone or Zoom to discuss what you need. There’s no obligation.",
     "A written scope and a fixed price within one business day of the call.",
     "Progress you can see every business day while we build.",
     "You own the code and the accounts it runs in.",
@@ -91,7 +91,7 @@ export const websiteFaq = [
   },
   {
     q: "Is $1,299 really the whole price?",
-    a: "Yes. $650 to start and $650 when the site is live. The only extras are the add-ons listed here, and you choose those. Your domain registration is billed by your registrar, not by us — typically $10–$20 a year.",
+    a: "Yes. You pay $650 to start and the remaining balance when the site goes live. The only extras are the add-ons listed here, and you choose those. Your domain registration is billed by your registrar, not by us — typically $10–$20 a year.",
   },
   {
     q: "Do I have to take the care plan?",
@@ -103,7 +103,7 @@ export const websiteFaq = [
   },
   {
     q: "Who am I actually talking to?",
-    a: "A person at Doyel Labs. The person who takes your first call stays on through the build and answers the phone afterward. There is no chatbot and no ticket queue.",
+    a: "You’ll speak directly with someone at Doyel Labs about your site, from the first call through launch and support. We use AI for most of the code and initial layouts.",
   },
   {
     q: "What if I already have a website?",

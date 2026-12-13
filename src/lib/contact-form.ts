@@ -8,16 +8,18 @@
  */
 
 export const PROJECT_TYPES = [
-  { value: "website", label: "I need a website ($1,299)" },
-  { value: "custom", label: "I have a software idea" },
-  { value: "idea", label: "I'm not sure yet — I'd like to talk it through" },
-  { value: "maintenance", label: "I need help with software I already have" },
-  { value: "general", label: "Something else" },
+  { value: "general", label: "General inquiry" },
+  { value: "product", label: "A Doyel Labs product" },
+  { value: "custom", label: "Custom software" },
+  { value: "website", label: "A business website" },
+  { value: "maintenance", label: "Help with existing software" },
+  { value: "idea", label: "An idea I’d like to discuss" },
 ] as const;
 
 export type ProjectType = (typeof PROJECT_TYPES)[number]["value"];
 
 export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
+  product: "Product inquiry",
   website: "Website",
   custom: "Custom software",
   idea: "Needs scoping",

@@ -14,7 +14,7 @@ import { site } from "@/lib/site";
  * traps focus while open, and returns focus to the button on close.
  */
 export function ContactWidget({
-  label = "Talk to a person",
+  label = "Contact us",
   variant = "primary",
   size = "regular",
 }: {
@@ -97,7 +97,7 @@ function Modal({ onClose }: { onClose: () => void }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto overscroll-contain bg-ink/30 p-4 backdrop-blur-sm md:items-center"
+      className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto overscroll-contain bg-ink/30 p-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -109,7 +109,7 @@ function Modal({ onClose }: { onClose: () => void }) {
         aria-labelledby="contact-title"
         aria-describedby="contact-desc"
         tabIndex={-1}
-        className="hero-in relative my-6 w-full max-w-xl rounded-panel border border-line bg-surface p-6 shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-10"
+        className="hero-in relative my-auto w-full max-w-xl rounded-panel border border-line bg-surface p-6 shadow-lift focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:p-10"
       >
         <button
           type="button"
@@ -123,13 +123,13 @@ function Modal({ onClose }: { onClose: () => void }) {
         </button>
         <p className="text-[13px] font-semibold uppercase tracking-eyebrow text-accent">
           <span className="accent-bar" aria-hidden="true" />
-          Talk to a person
+          Contact us
         </p>
         <h2 id="contact-title" className="mt-3 pr-10 font-display text-[30px] font-medium leading-[1.12] tracking-[-0.015em] text-ink">
-          Tell us about your business.
+          How can we help?
         </h2>
         <p id="contact-desc" className="mt-3 text-[16px] leading-relaxed text-mute">
-          A person reads every message and replies {response.window}, {response.usually}. Prefer the phone? Call{" "}
+          We’ll reply personally {response.window}, {response.usually}. Prefer the phone? Call{" "}
           <a href={site.phoneHref} className="whitespace-nowrap font-medium text-accent underline decoration-accent/35 underline-offset-4 hover:text-accentInk">
             {site.phone}
           </a>

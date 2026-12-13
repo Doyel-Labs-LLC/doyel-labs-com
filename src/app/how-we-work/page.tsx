@@ -25,12 +25,12 @@ import { carePlan, customSoftware, response, websiteBuild } from "@/lib/offer";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "How we work — a call, a written scope, a person who stays on",
-  description: `What happens from your first message to long after launch. Fixed prices, ${customSoftware.billing.toLowerCase()} You own the code. You talk to a person the whole way.`,
+  title: "How we work on client projects",
+  description: `How we use AI to develop custom software and websites. Direct contact, a written quote and ownership of your code.`,
   alternates: { canonical: `https://${site.domain}/how-we-work/` },
   openGraph: {
     title: "How we work | Doyel Labs",
-    description: `A real conversation, a written scope, and a person who stays on. Websites ${websiteBuild.priceLabel}; software ${customSoftware.fromLabel}. Never hourly.`,
+    description: `Custom software ${customSoftware.fromLabel} and websites for ${websiteBuild.priceLabel}. Learn about pricing, ownership and support.`,
     url: `https://${site.domain}/how-we-work/`,
     type: "website",
   },
@@ -51,11 +51,11 @@ const faq = [
   },
   {
     q: "Can I cancel?",
-    a: `Websites: cancel before the build starts and the deposit comes back to you. Care plan: ${carePlan.cancel} Software: the written scope says what is owed at each stage, and nothing beyond it.`,
+    a: `We refund the website deposit if you cancel before work starts. You can cancel the care plan any month. For custom software, your written agreement sets out what you owe at each stage.`,
   },
   {
     q: "Who am I talking to?",
-    a: "A person at Doyel Labs, from the first call to the last. The same person reads your email, takes the call, stays on the build, and answers the phone afterward. No chatbot, no ticket queue.",
+    a: "You’ll speak directly with someone at Doyel Labs about your goals, feedback and support requests.",
   },
 ] as const;
 
@@ -84,20 +84,19 @@ export default function HowWeWork() {
             </div>
             <div className="hero-in hero-in--2">
               <H1>
-                A real conversation. A written scope. <span className="text-accent">A person who stays on.</span>
+                From first call <span className="text-accent">to launch.</span>
               </H1>
             </div>
             <div className="hero-in hero-in--3">
               <Lead>
-                You send a message. A person replies and you talk for a bit. You get a price in writing before anything is
-                built. Then the work happens where you can see it, and the same person picks up the phone long after
-                launch.
+                You work directly with someone at Doyel Labs to agree on a plan and price.
+                AI writes most of the code. We test the software, review your feedback and decide together when it’s ready.
               </Lead>
             </div>
             <div className="hero-in hero-in--4 mt-8 flex flex-wrap items-center gap-3">
-              <ContactWidget label="Talk to a person" />
-              <GhostLink href="/websites/#pricing" small>
-                See the website offer
+              <ContactWidget label="Discuss a project" />
+              <GhostLink href="#money" small>
+                See project pricing
               </GhostLink>
             </div>
             <div className="hero-in hero-in--5 mt-8 flex flex-wrap gap-2">
@@ -117,7 +116,7 @@ export default function HowWeWork() {
       {/* 2. THE STEPS */}
         <Section className="reveal" id="steps">
           <Eyebrow>The steps</Eyebrow>
-          <H2>From first message to long after launch.</H2>
+          <H2>What to expect.</H2>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-5">
             <Feature step="01" title="You reach out">
               Form, email, or phone. A person reads it and replies {response.window}, {response.usually}.
@@ -134,22 +133,25 @@ export default function HowWeWork() {
               Websites go live in {websiteBuild.turnaround} after your content is in. Software shows progress you can see
               every business day.
             </Feature>
-            <Feature step="05" title="A person stays on">
-              Take the care plan, or just call when something needs attention. Same number, same person.
+            <Feature step="05" title="After launch">
+              Call or email us for changes. We also offer an optional care plan for websites.
             </Feature>
           </div>
         </Section>
 
       {/* 3. MONEY */}
         <Section className="reveal" id="money">
-          <Eyebrow>Money, plainly</Eyebrow>
+          <Eyebrow>Project pricing</Eyebrow>
           <H2>Every price is fixed and written down first.</H2>
           <Body>
-            AI builds most of what we ship. That&apos;s the reason the prices are what they are. A person checks every change and answers for it.
+            We’ll confirm the scope and price with you before starting. If you request extra work, we’ll quote it separately.
           </Body>
           <div className="mt-10">
             <Grid2>
-              <Card title={`Websites — ${websiteBuild.priceLabel}, ${websiteBuild.terms}`} accent>
+              <Card title={`Custom software — ${customSoftware.fromLabel}`}>
+                {customSoftware.billing} We’ll send a written quote within one business day of our call.
+              </Card>
+              <Card title={`Websites — ${websiteBuild.priceLabel}, ${websiteBuild.terms}`}>
                 {websiteBuild.depositLabel}. The whole price for five pages on your own domain.{" "}
                 <Link href="/websites/" className="text-accent underline decoration-accentDim underline-offset-4 hover:text-accentInk">
                   What&apos;s included
@@ -157,9 +159,6 @@ export default function HowWeWork() {
               </Card>
               <Card title={`Care plan — ${carePlan.priceLabel} per month`}>
                 Hosting, backups, monitoring, and small edits. Optional. {carePlan.cancel}
-              </Card>
-              <Card title={`Custom software — ${customSoftware.fromLabel}`}>
-                Quoted per project after the call. {customSoftware.billing} If the scope grows, we requote in writing.
               </Card>
               <Card title="What's never charged">
                 The first call. Small questions by email. A quote. You only pay for work you agreed to in writing.
@@ -172,14 +171,13 @@ export default function HowWeWork() {
         <Section className="reveal" id="ownership">
           <Split visual={<Illus name="keys" className="mx-auto max-w-sm" />}>
             <Eyebrow>Ownership</Eyebrow>
-            <H2>You own it. All of it.</H2>
+            <H2>Your code and accounts belong to you.</H2>
             <Body>
               The code, the domain, and the accounts it runs in are yours from the start. Your domain sits on your own
               registrar. Nothing is locked in a format only we can open.
             </Body>
             <Body>
-              If you ever leave, we hand over everything and help you move it. No exit fee, no &quot;call us to
-              migrate.&quot; We&apos;d rather you stay because the work is good.
+              If you decide to move, we’ll hand over your files and help you transfer them without an exit fee.
             </Body>
           </Split>
         </Section>
@@ -195,7 +193,7 @@ export default function HowWeWork() {
 
       {/* 6. CLOSE */}
       <Close title="Start with one paragraph about your business.">
-        That&apos;s all the first message needs. A person will reply with a time to talk.
+        Tell us what you’d like to change. We’ll reply with a time to talk.
       </Close>
     </Page>
   );

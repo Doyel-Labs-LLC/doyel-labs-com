@@ -16,7 +16,7 @@ export function PayrollScaFrame() {
       caption="SCA compliance panel — day-rate floor check"
     >
       <div className="pt-6 md:pt-8">
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(96px,1fr))] gap-4">
           <ScaBig label="Base wage" value={fmt(c.minWage)} unit="per hour" />
           <ScaBig label="H&W fringe" value={fmt(c.hwFringe)} unit="per hour" />
           <ScaBig label="Day-rate floor" value={fmt(floor)} unit="8-hr day" />

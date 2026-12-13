@@ -29,7 +29,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Websites — ${websiteBuild.priceLabel}, live in ${websiteBuild.turnaround}`,
-  description: `A five-page business website for ${websiteBuild.priceLabel}, on your own domain, live in ${websiteBuild.turnaround}. Optional care plan ${carePlan.priceLabel}/month. Built by a person you can call.`,
+  description: `A five-page business website for ${websiteBuild.priceLabel}, on your own domain, live in ${websiteBuild.turnaround}. Optional care plan ${carePlan.priceLabel}/month. Direct support by phone and email.`,
   alternates: { canonical: `https://${site.domain}/websites/` },
   openGraph: {
     title: `Websites — ${websiteBuild.priceLabel} | Doyel Labs`,
@@ -98,17 +98,17 @@ export default function Websites() {
             </div>
             <div className="hero-in hero-in--2">
               <H1>
-                A real website for <span className="text-accent">{websiteBuild.priceLabel}</span>. Live in {websiteBuild.turnaround}.
+                A five-page website for <span className="text-accent">{websiteBuild.priceLabel}.</span>
               </H1>
             </div>
             <div className="hero-in hero-in--3">
               <Lead>
-                Five pages on your own domain. A contact form that lands in your inbox. Fast on a phone, no cookie banner, no
-                page builder you can&apos;t leave. Built by a person you can call afterward.
+                We launch your site on your domain within {websiteBuild.turnaround} of receiving your content.
+                You own the code and can reach us directly for help after launch.
               </Lead>
             </div>
             <div className="hero-in hero-in--4 mt-8 flex flex-wrap items-center gap-3">
-              <ContactWidget label="Talk to a person" />
+              <ContactWidget label="Discuss a website" />
               <GhostLink href="#pricing" small>
                 What&apos;s included
               </GhostLink>
@@ -146,7 +146,7 @@ export default function Websites() {
         <Section className="reveal" id="care">
           <Split reverse visual={<Photo name="websites-care" fallback="care" alt="A small-business storefront with an open sign, seen in warm morning light" className="mx-auto max-w-md" />}>
             <Eyebrow>After launch</Eyebrow>
-            <H2>The care plan: a person keeps it running.</H2>
+            <H2>Hosting and ongoing care.</H2>
             <Price amount={carePlan.priceLabel} terms={carePlan.terms} />
             <Checks items={carePlan.includes} />
             <Body>{carePlan.cancel}</Body>
@@ -158,7 +158,7 @@ export default function Websites() {
           <Grid2>
             <div>
               <Eyebrow>Add-ons</Eyebrow>
-              <H3>Flat prices, only if you want them.</H3>
+              <H3>Optional extras.</H3>
               <ul className="mt-6 divide-y divide-line border-y border-line">
                 {addOns.map((a) => (
                   <li key={a.name} className="flex items-baseline justify-between gap-4 py-3">
@@ -173,7 +173,7 @@ export default function Websites() {
             </div>
             <div>
               <Eyebrow>What we won&apos;t do</Eyebrow>
-              <H3>Some things are off the table on purpose.</H3>
+              <H3>What we leave out.</H3>
               <div className="mt-6 space-y-4">
                 {refused.websites.map((r) => (
                   <Card key={r} title={r.split(".")[0] + "."}>
@@ -195,7 +195,7 @@ export default function Websites() {
         </Section>
 
       <Close eyebrow="Start a website" title="Send the name of your business and one paragraph about it.">
-        That&apos;s enough to start. A person will reply with what we need from you and a date it goes live.
+        We’ll reply with a list of what we need and a proposed launch date.
       </Close>
     </Page>
   );

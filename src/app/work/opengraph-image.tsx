@@ -4,11 +4,11 @@ export const dynamic = "force-static";
 export const size = ogSize;
 export const contentType = ogContentType;
 export const alt =
-  "Doyel Labs — Work. Real software shipped for real operators, in production and in private testing.";
+  "Doyel Labs — SteadFast Transportation case study.";
 
 export default function Image() {
   return renderOgCard({
     eyebrow: "WORK · DOYEL LABS",
-    segments: [{ text: "What we've" }, { text: "shipped.", accent: true }],
+    segments: [{ text: "SteadFast" }, { text: "Transportation", accent: true }],
   });
 }

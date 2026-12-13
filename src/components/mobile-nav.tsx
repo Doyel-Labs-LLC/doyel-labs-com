@@ -34,7 +34,7 @@ import { site } from "@/lib/site";
  *    on backdrop-filter for readability.
  *
  * The desktop nav is rendered separately in chrome.tsx; this component
- * only shows on `md:hidden` viewports.
+ * only shows on `lg:hidden` viewports.
  */
 export function MobileNav({
   items,
@@ -167,7 +167,7 @@ export function MobileNav({
 
             {/* Contact CTA — the primary conversion action */}
             <div className="mt-8">
-              <ContactWidget label="Talk to a person" variant="primary" />
+              <ContactWidget label="Contact us" variant="primary" />
             </div>
 
             {/* Explore section — the deeper pages */}
@@ -229,7 +229,7 @@ export function MobileNav({
     ) : null;
 
   return (
-    <div className="md:hidden">
+    <div className="lg:hidden">
       <button
         ref={buttonRef}
         type="button"
@@ -261,13 +261,11 @@ export function MobileNav({
  * the mobile drawer owns its own IA independently of the desktop
  * footer.
  */
-// Products, Work, and Pricing now live in the Primary nav (passed via
-// `items`), so they are intentionally absent here to avoid duplicate rows
-// in the drawer. Case studies still points at /work/ under its own label.
 const EXPLORE_LINKS = [
+  { href: "/how-we-work/", label: "How we work" },
   { href: "/contact/", label: "Contact" },
   { href: "/websites/#pricing", label: "Website pricing" },
-  { href: "/websites/#faq", label: "Questions people ask" },
+  { href: "/websites/#faq", label: "Website FAQ" },
 ];
 
 const FOCUSABLE =

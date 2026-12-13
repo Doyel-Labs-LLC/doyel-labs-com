@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useId, useRef, useState } from "react";
 import { buttonClass, textLink } from "@/components/button-styles";
 import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
@@ -35,6 +36,8 @@ export function ContactForm({
   const emailRef = useRef<HTMLInputElement | null>(null);
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
   const uid = useId();
+  const pathname = usePathname();
+  const topic = pathname === "/websites/" ? "website" : pathname === "/software/" ? "custom" : "general";
   const errId = `${uid}-error`;
 
   function fieldError(field: "email" | "message", message: string) {
@@ -64,7 +67,7 @@ export function ContactForm({
       return;
     }
     if (payload.message.length < 5) {
-      fieldError("message", "Please add a sentence or two about your business so we know how to help.");
+      fieldError("message", "Please add a short message so we know how to help.");
       return;
     }
     setState({ status: "sending" });
@@ -102,7 +105,7 @@ export function ContactForm({
             <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
-        <p className="mt-5 font-display text-[26px] font-medium leading-tight text-ink">Thank you. A person has your message.</p>
+        <p className="mt-5 font-display text-[26px] font-medium leading-tight text-ink">Thank you. We received your message.</p>
         <p className="mt-3 text-[16px] leading-relaxed text-mute">
           You&apos;ll hear back {response.window}, {response.usually}.
           {state.receipt ? (
@@ -171,7 +174,7 @@ export function ContactForm({
 
       <Field label="What can we help with?" htmlFor={`${uid}-type`}>
         <div className="relative">
-          <select id={`${uid}-type`} name="projectType" defaultValue="website" className={`${fieldClass} appearance-none pr-10`}>
+          <select id={`${uid}-type`} name="projectType" defaultValue={topic} className={`${fieldClass} appearance-none pr-10`}>
             {PROJECT_TYPES.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
@@ -192,7 +195,7 @@ export function ContactForm({
           rows={compact ? 4 : 6}
           required
           maxLength={LIMITS.message}
-          placeholder="We run a bakery in Casper and need a site with our hours, menu, and a way to order cakes…"
+          placeholder="Which product or project would you like to discuss?"
           aria-invalid={invalidMessage || undefined}
           aria-describedby={invalidMessage ? errId : undefined}
           className={`${fieldClass} min-h-[120px] resize-y py-3`}
@@ -247,7 +250,7 @@ export function ContactForm({
         </p>
       </div>
       <p className="text-[14px] leading-relaxed text-muted">
-        A person reads this, not a queue. We use your details only to reply and work together. No newsletter, no list.
+        We use your details to respond to your message. We won’t add you to a mailing list.
       </p>
     </form>
   );

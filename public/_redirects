@@ -54,13 +54,13 @@
 /industries                        /software/                301
 /industries/*                      /software/                301
 
-# ── Products / programs / BAI → work#lab ──────────────────────
-/products                          /work/#lab                301
-/products/*                        /work/#lab                301
-/programs                          /work/#lab                301
-/programs/*                        /work/#lab                301
-/download                          /work/#lab                301
-/download/*                        /work/#lab                301
+# ── Product catalog ──────────────────────
+/products                          /#products                301
+/products/*                        /#products                301
+/programs                          /#products                301
+/programs/*                        /#products                301
+/download                          /#products                301
+/download/*                        /#products                301
 
 # ── Reviews / case studies → work ─────────────────────────────
 /reviews                           /work/                    301

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {
-  AccentChip,
   Body,
   Checks,
   Close,
@@ -14,26 +13,24 @@ import {
   Section,
   Split,
 } from "@/components/chrome";
-import { ContactWidget } from "@/components/contact-modal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { PayrollAuditFrame } from "@/components/frames/payroll-audit";
 import { PayrollBatchFrame } from "@/components/frames/payroll-batch";
 import { WebsiteSteadfastFrame } from "@/components/frames/websites-preview";
 import { Photo } from "@/components/photo";
-import { ProductCard } from "@/components/product-card";
+import { ProductCatalog } from "@/components/product-card";
 import { Quote } from "@/components/quote";
 import { steadfastCase } from "@/lib/demo/websites";
-import { products } from "@/lib/products";
 import { baiDisclaimer, site } from "@/lib/site";
 import { steadfastTestimonial } from "@/lib/testimonials";
 
 export const metadata: Metadata = {
-  title: "Work — what we built for SteadFast Transportation",
-  description: `A marketing site and a password-gated payroll workspace for ${steadfastCase.name}, both live and in daily use. Plus the products we're building in the lab. Built by Doyel Labs, ${site.city}.`,
+  title: "SteadFast Transportation case study",
+  description: `A website and a private payroll workspace for ${steadfastCase.name}, a USPS route operator in Montana.`,
   alternates: { canonical: `https://${site.domain}/work/` },
   openGraph: {
     title: "Work — what we built for SteadFast | Doyel Labs",
-    description: `A website and a payroll workspace for ${steadfastCase.name}. Live, in use, and shown here because it is real.`,
+    description: `See how ${steadfastCase.name} checks contractor wages and prepares pay runs.`,
     url: `https://${site.domain}/work/`,
     type: "website",
   },
@@ -42,36 +39,27 @@ export const metadata: Metadata = {
 export default function Work() {
   return (
     <Page>
-      <Breadcrumbs items={[{ name: "Work", href: "/work/" }]} />
+      <Breadcrumbs items={[{ name: "Client work", href: "/work/" }]} />
 
       {/* 1. HERO */}
       <section className="hero-glow pt-4">
         <div className="grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 md:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] md:gap-10 lg:gap-16">
           <div>
             <div className="hero-in hero-in--1">
-              <Eyebrow>Work</Eyebrow>
+              <Eyebrow>Client work</Eyebrow>
             </div>
             <div className="hero-in hero-in--2">
               <H1>
-                What we&apos;ve built, <span className="text-accent">and what it&apos;s doing today.</span>
+                SteadFast <span className="text-accent block text-[clamp(32px,4.7vw,66px)]">Transportation</span>
               </H1>
             </div>
             <div className="hero-in hero-in--3">
               <Lead>
-                One named client so far. The work is live and in daily use. We show it because it&apos;s real, and we say who
-                owns it.
+                A public website for a Montana transportation company and a private workspace for the people who run payroll.
               </Lead>
             </div>
-            <div className="hero-in hero-in--4 mt-8 flex flex-wrap items-center gap-3">
-              <ContactWidget label="Talk to a person" />
-              <GhostLink href="/websites/" small>
-                See the offer
-              </GhostLink>
-            </div>
-            <div className="hero-in hero-in--5 mt-8 flex flex-wrap gap-2">
-              <AccentChip>Live in production</AccentChip>
-              <AccentChip>Named client</AccentChip>
-              <AccentChip>Ownership disclosed</AccentChip>
+            <div className="hero-in hero-in--4 mt-8">
+              <GhostLink href="#payroll" small>Explore the payroll workspace</GhostLink>
             </div>
           </div>
           <div className="hero-in hero-in--5 tilt-scene">
@@ -86,10 +74,9 @@ export default function Work() {
         <Section className="reveal" id="steadfast">
           <Split visual={<Photo name="work-steadfast-context" fallback="flow" alt="A two-lane highway across Montana at dawn with a single delivery vehicle in the distance" className="mx-auto max-w-md" />}>
             <Eyebrow>Client · Transportation</Eyebrow>
-            <H2>A website and a payroll workspace for a Montana transportation operator.</H2>
+            <H2>One domain, two audiences.</H2>
             <Body>
-              {steadfastCase.what} They needed a public site that represented the company well and a private place to run
-              contractor pay. Both live on the same domain today.
+              SteadFast runs USPS delivery routes across rural Montana and North Dakota. Contractors can find route information on the website. Staff sign in to check wages, prepare pay stubs and review changes.
             </Body>
             <Checks items={steadfastTestimonial.scope} />
             <div className="mt-8">
@@ -110,10 +97,10 @@ export default function Work() {
         </Section>
 
       {/* 4. INSIDE THE PAYROLL WORKSPACE */}
-        <Section className="reveal">
+        <Section className="reveal" id="payroll">
           <Eyebrow>Inside the payroll workspace</Eyebrow>
-          <H2>Two of the screens the operator uses.</H2>
-          <Body>The frames below use synthetic demo data and carry a label saying so. The shapes match the real app.</Body>
+          <H2>Pay runs and audit history.</H2>
+          <Body>These examples use sample data to protect employee privacy.</Body>
           <div className="mt-10">
             <Grid2>
               <PayrollBatchFrame />
@@ -124,22 +111,15 @@ export default function Work() {
 
       {/* 5. IN THE LAB */}
         <Section className="reveal" id="lab">
-          <Eyebrow>In the lab</Eyebrow>
-          <H2>Products we&apos;re building for ourselves.</H2>
-          <Body>Not client work, and not open to the public yet.</Body>
-          <div className="mt-10">
-            <Grid2>
-              {products.map((p) => (
-                <ProductCard key={p.key} p={p} />
-              ))}
-            </Grid2>
-          </div>
+          <Eyebrow>Doyel Labs</Eyebrow>
+          <H2>Our products</H2>
+          <div className="mt-10"><ProductCatalog /></div>
           <p className="mt-6 max-w-prose text-[12px] leading-relaxed text-muted">{baiDisclaimer}</p>
         </Section>
 
       {/* 6. CLOSE */}
       <Close title="Want something like this for your business?">
-        Tell us what you do and what is slow today. A person reads it and replies with what we would build.
+        Tell us which part of your work takes the most time. We’ll talk through what software could help.
       </Close>
     </Page>
   );

@@ -189,9 +189,8 @@ export default function Security() {
         </Section>
 
       {/* 6. CLOSE */}
-      <Close eyebrow="Questions" title="Ask a person about any of this.">
+      <Close eyebrow="Questions" title="Have a question about security?">
         If a line on this page isn&apos;t clear, or you want to know how we&apos;d handle your own site, call or write.
-        A person answers.
       </Close>
     </Page>
   );

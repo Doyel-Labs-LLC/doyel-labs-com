@@ -11,7 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const entries: { path: string; priority: number; changeFrequency: "weekly" | "monthly" | "yearly" }[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
-    { path: "/websites/", priority: 0.9, changeFrequency: "monthly" },
+    { path: "/websites/", priority: 0.7, changeFrequency: "monthly" },
     { path: "/software/", priority: 0.8, changeFrequency: "monthly" },
     { path: "/work/", priority: 0.7, changeFrequency: "monthly" },
     { path: "/how-we-work/", priority: 0.7, changeFrequency: "monthly" },

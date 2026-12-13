@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import nextEnv from "@next/env";
 
@@ -52,6 +52,21 @@ async function collectPublic(directory) {
 await collectPublic(path.resolve("out"));
 if (JSON.stringify(publicPaths.filter((url) => !["/404/", "/_not-found/"].includes(url)).sort()) !== JSON.stringify(publishedPaths)) {
   throw new Error("Published pages differ from the client location allowlist.");
+}
+// On Windows, Next can export nested page segments as directories even
+// though the router requests a dot-separated filename. Add the public
+// aliases only when that variant exists. Never include the admin bundle.
+for (const url of publishedPaths) {
+  const parts = url.split("/").filter(Boolean);
+  if (!parts.length) continue;
+  const dir = path.join("out", ...parts);
+  const segment = ["__next." + parts[0], ...parts.slice(1), "__PAGE__.txt"];
+  const nested = path.join(dir, ...segment);
+  const flat = path.join(dir, segment.join("."));
+  const files = await readdir(dir);
+  if (files.includes(segment[0]) && !files.includes(segment.join("."))) {
+    await copyFile(nested, flat);
+  }
 }
 await mkdir(path.resolve("server", "analytics"), { recursive: true });
 await writeFile(

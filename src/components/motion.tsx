@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 
 /**
  * Progressive motion for the marketing pages: scroll "paper folds", a
- * magnetic/tactile pointer, a 3D tilt on the hero photo, and dismissing
- * the branded preloader.
+ * magnetic/tactile pointer, and a 3D tilt on hero photos.
  *
  * All of it is enhancement. The page is fully visible and usable with no
  * JavaScript and with reduced motion — styles here are only ever set at
@@ -20,21 +19,8 @@ import { usePathname } from "next/navigation";
 export function Motion() {
   const pathname = usePathname();
 
-  // Once: mark JS on, and dismiss the preloader.
   useEffect(() => {
     document.documentElement.classList.add("js");
-    const preloader = document.getElementById("preloader");
-    const lift = () => preloader?.classList.add("lift");
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      lift();
-      return;
-    }
-    const onLoad = () => window.setTimeout(lift, 800);
-    if (document.readyState === "complete") onLoad();
-    else window.addEventListener("load", onLoad, { once: true });
-    const safety = window.setTimeout(lift, 3000);
-    return () => window.clearTimeout(safety);
   }, []);
 
   // Per route: arm scroll folds and pointer micro-interactions.

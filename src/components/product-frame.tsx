@@ -33,15 +33,13 @@ export function ProductFrame({
         }`}
       >
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-surface2/70 to-transparent" />
-        <div className={compact ? "p-4 md:p-5" : "p-5 md:p-7"}>{children}</div>
-        <div className="pointer-events-none absolute right-4 top-4">
+        <div className="relative flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
+          <span className="frame-label text-muted">{screen}</span>
           <span className="frame-label rounded-full border border-line bg-surface px-2.5 py-1 text-muted">
             Demo · Synthetic data
           </span>
         </div>
-        <div className="pointer-events-none absolute left-4 top-4">
-          <span className="frame-label text-muted">{screen}</span>
-        </div>
+        <div className={compact ? "p-4 pt-0 md:p-5 md:pt-0" : "p-5 pt-0 md:p-7 md:pt-0"}>{children}</div>
       </div>
       {caption ? (
         <figcaption className="mt-4 text-[14px] text-muted">

@@ -27,11 +27,11 @@ import { payrollDisclaimer, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `Custom software — ${customSoftware.fromLabel}, ${customSoftware.terms}`,
-  description: `Internal tools, payroll workspaces, customer portals, and integrations. One orientation call, a written scope, and a fixed price. ${customSoftware.fromLabel}. Built by a person you can call.`,
+  description: `Internal tools, payroll workspaces, customer portals, and integrations. Fixed-price projects ${customSoftware.fromLabel} with a written scope and direct support.`,
   alternates: { canonical: `https://${site.domain}/software/` },
   openGraph: {
     title: `Custom software — ${customSoftware.fromLabel} | Doyel Labs`,
-    description: `Tell us what your business does. We can build it. Written scope, fixed price, ${customSoftware.terms}.`,
+    description: `Internal tools and customer portals designed around your business. Projects ${customSoftware.fromLabel}.`,
     url: `https://${site.domain}/software/`,
     type: "website",
   },
@@ -104,19 +104,19 @@ export default function Software() {
             </div>
             <div className="hero-in hero-in--2">
               <H1>
-                Custom software, quoted in writing, <span className="text-accent">built by a person you can call.</span>
+                Software for <span className="text-accent">your business.</span>
               </H1>
             </div>
             <div className="hero-in hero-in--3">
               <Lead>
-                Internal tools, payroll workspaces, customer portals, integrations. Tell us what your business does. We can
-                build it.
+                We use AI to develop internal tools, payroll workspaces and customer portals.
+                You work directly with us to define the features and agree on a fixed price.
               </Lead>
             </div>
             <div className="hero-in hero-in--4 mt-8 flex flex-wrap items-center gap-3">
-              <ContactWidget label="Talk to a person" />
+              <ContactWidget label="Discuss a project" />
               <GhostLink href="/work/" small>
-                See our work
+                See the case study
               </GhostLink>
             </div>
             <div className="hero-in hero-in--5 mt-8 flex flex-wrap gap-2">
@@ -183,7 +183,7 @@ export default function Software() {
               action lands in an audit log you can export as CSV.
             </Body>
             <Body>
-              This is one example of a workspace, not a product. If your business pays people differently, we build for that.
+              We designed this workspace for one operator’s pay rules. RouteWage is our separate product for USPS route operators.
             </Body>
             <div className="mt-8">
               <Notice>{payrollDisclaimer}</Notice>
@@ -194,7 +194,7 @@ export default function Software() {
       {/* 5. WHAT WE WON'T BUILD */}
         <Section className="reveal">
           <Eyebrow>What we won&apos;t build</Eyebrow>
-          <H2>Some things are off the table on purpose.</H2>
+          <H2>Limits on custom projects.</H2>
           <div className="mt-10">
             <Grid3>
               {refused.software.map((r) => {
@@ -209,7 +209,7 @@ export default function Software() {
               })}
             </Grid3>
           </div>
-          <Body>Every &ldquo;no&rdquo; here is about a specific build, not a limit on what we&apos;ll try.</Body>
+          <Body>If you’re unsure whether your project fits, we can talk it through on the first call.</Body>
         </Section>
 
       {/* 6. CLOSE */}

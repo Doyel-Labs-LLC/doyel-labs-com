@@ -23,6 +23,10 @@ describe("cleanContact", () => {
     expect(cleanContact({ projectType: 42 }).projectType).toBe("general");
   });
 
+  it("keeps product questions separate from general inquiries", () => {
+    expect(cleanContact({ projectType: "product" }).projectType).toBe("product");
+  });
+
   it("caps message length", () => {
     const c = cleanContact({ message: "x".repeat(LIMITS.message + 500) });
     expect(c.message.length).toBe(LIMITS.message);

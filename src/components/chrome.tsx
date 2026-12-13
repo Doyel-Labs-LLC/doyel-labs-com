@@ -11,10 +11,10 @@ import { Illus } from "@/components/illus";
 import { Photo } from "@/components/photo";
 
 export const nav = [
+  { href: "/#products", label: "Products" },
+  { href: "/work/", label: "Client work" },
+  { href: "/software/", label: "Custom software" },
   { href: "/websites/", label: "Websites" },
-  { href: "/software/", label: "Software" },
-  { href: "/work/", label: "Work" },
-  { href: "/how-we-work/", label: "How we work" },
   { href: "/about/", label: "About" },
 ];
 
@@ -42,9 +42,9 @@ export function Header() {
             Doyel Labs
           </span>
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-8 text-[15px] font-medium text-mute md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 text-[15px] font-medium text-mute lg:flex xl:gap-8">
           <NavLinks items={nav} />
-          <ContactWidget label="Talk to a person" size="small" />
+          <ContactWidget label="Contact us" size="small" />
         </nav>
         <MobileNav items={nav} />
       </div>
@@ -56,11 +56,11 @@ export function Header() {
 export function WhoAnswers() {
   return (
     <div className="who-answers rounded-panel p-7 shadow-card md:p-10">
-      <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_200px]">
+      <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_160px]">
         <div>
-          <Eyebrow>Who answers</Eyebrow>
+          <Eyebrow>Contact Doyel Labs</Eyebrow>
           <p className="mt-4 font-display text-h2Sm text-ink md:text-[36px] md:leading-[1.12]">
-            A real person. <span className="text-accent">Not a chatbot, not a ticket queue.</span>
+            Questions about a product <span className="text-accent">or a project?</span>
           </p>
           <p className="mt-4 max-w-prose text-small text-mute">
             Call{" "}
@@ -71,7 +71,7 @@ export function WhoAnswers() {
             <a href={`mailto:${site.supportEmail}`} className={textLink}>
               {site.supportEmail}
             </a>{" "}
-            and a person replies {response.window}, {response.usually}.
+            and we’ll reply personally {response.window}, {response.usually}.
           </p>
         </div>
         <Illus name="answer" decorative className="hidden max-w-[200px] md:block" />
@@ -80,7 +80,7 @@ export function WhoAnswers() {
   );
 }
 
-const footerLinks = [...nav, { href: "/contact/", label: "Contact" }, { href: "/security/", label: "Security" }, { href: "/legal/terms/", label: "Legal" }];
+const footerLinks = [...nav, { href: "/how-we-work/", label: "How we work" }, { href: "/contact/", label: "Contact" }, { href: "/security/", label: "Security" }, { href: "/legal/terms/", label: "Legal" }];
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -88,7 +88,7 @@ export function Footer() {
     <footer className="mt-28 md:mt-36">
       <div className="mx-auto max-w-band px-6 pb-12 md:px-10">
         <WhoAnswers />
-        <div className="mt-12 flex flex-col gap-8 border-t border-line pt-10 md:flex-row md:items-start md:justify-between">
+        <div className="mt-12 flex flex-col gap-8 border-t border-line pt-10 lg:flex-row lg:items-start lg:justify-between">
           <div>
             <span className="flex items-center gap-2.5 text-ink">
               <LogoMark size={20} />
@@ -104,7 +104,7 @@ export function Footer() {
               · {site.hoursShort}
             </p>
           </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-12 gap-y-3 text-[15px] text-mute sm:grid-cols-4">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-7 gap-y-3 text-[15px] text-mute sm:grid-cols-4">
             {footerLinks.map((n) => (
               <Link key={n.href} href={n.href} className="transition-colors hover:text-accent">
                 {n.label}
@@ -151,7 +151,7 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 
 /** Sentence-case display heading. One per page. A `.text-accent` span inside renders in italic. */
 export function H1({ children }: { children: ReactNode }) {
-  return <h1 className="mt-5 max-w-4xl font-display text-displaySm text-ink md:text-display">{children}</h1>;
+  return <h1 className="mt-5 max-w-4xl font-display text-displaySm text-ink md:text-display md:text-[clamp(48px,5.4vw,76px)]">{children}</h1>;
 }
 
 export function H2({ children }: { children: ReactNode }) {
@@ -402,11 +402,11 @@ export function Close({ eyebrow = "Next step", title, children }: { eyebrow?: st
           <H2>{title}</H2>
           {children ? <Body>{children}</Body> : null}
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <ContactWidget label="Talk to a person" />
+            <ContactWidget />
             <GhostLink href={site.phoneHref}>Call {site.phone}</GhostLink>
           </div>
           <p className="mt-5 text-[14px] text-mute">
-            {site.hoursShort} · A person replies {response.window}
+            {site.hoursShort} · We reply {response.window}
           </p>
         </div>
         <Photo name="close-desk" fallback="call" alt="A tidy desk with a phone, notebook, and a window with morning light" className="mx-auto max-w-sm" />

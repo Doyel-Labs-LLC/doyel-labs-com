@@ -24,8 +24,8 @@ export default function NotFound() {
           <Illus name="lost" className="mt-10 max-w-sm" />
         </div>
         <div className="hero-in hero-in--5 mt-10 flex flex-wrap gap-3">
-          <GhostLink href="/" small>
-            Home
+          <GhostLink href="/#products" small>
+            Products
           </GhostLink>
           <GhostLink href="/websites/" small>
             Websites
@@ -34,7 +34,7 @@ export default function NotFound() {
             Software
           </GhostLink>
           <GhostLink href="/contact/" small>
-            Talk to a person
+            Contact us
           </GhostLink>
         </div>
       </section>

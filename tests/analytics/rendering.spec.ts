@@ -71,14 +71,33 @@ test.describe("public pages stay intact under the generated CSP", () => {
     });
   }
 
+  test("mobile visitors can browse products and ask a product question", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(base + "/about/", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await page.getByRole("navigation", { name: "Menu" }).getByText("Products").click();
+    await expect(page).toHaveURL(base + "/#products");
+    await expect(page.locator("#products h2")).toBeInViewport();
+    await page.locator("footer").getByRole("link", { name: "Contact", exact: true }).click();
+    const topic = page.getByRole("combobox");
+    await expect(topic).toHaveValue("general");
+    await topic.selectOption("product");
+    await expect(topic).toHaveValue("product");
+    await page.locator("footer").getByRole("link", { name: "How we work" }).click();
+    await expect(page).toHaveURL(base + "/how-we-work/");
+  });
+
   test("home content is visible without JavaScript and with reduced motion", async ({ browser }) => {
     for (const options of [{ javaScriptEnabled: false }, { reducedMotion: "reduce" as const }]) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...options });
       const page = await context.newPage();
       await page.goto(`${base}/`, { waitUntil: "domcontentloaded" });
-      await expect(page.getByRole("heading", { name: "Three ways to start" })).toBeVisible();
-      await expect(page.getByRole("heading", { name: "A real conversation, then a real build." })).toBeVisible();
-      await expect(page.getByRole("heading", { name: /Tell us what your business does/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /Software for work & play/ })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Our products" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: /Work with Doyel Labs/ })).toBeVisible();
+      for (const host of ["doxiedrop.app", "routewage.com", "connectionloop.app", "baidesk.app"]) {
+        await expect(page.locator(`#products a[href="https://${host}"]`)).toBeVisible();
+      }
       await context.close();
     }
   });

@@ -19,16 +19,12 @@ export const site = {
   hoursShort: "Mon–Fri, 9–6 Mountain",
 };
 
-/** Company positioning, one line. Read before writing copy anywhere. */
-export const positioning =
-  "Doyel Labs builds websites and custom software for businesses. Real people build it. A real person answers.";
+export const studioTitle = `${site.companyShort} — Software for work & play`;
+export const studioDescription =
+  `An independent software studio in ${site.city}. Explore RouteWage, Doxie Drop, ConnectionLoop and BAI Desk, or talk to us about custom software and websites.`;
 
-/** The promise. Used verbatim in the hero and the footer. */
-export const promise = {
-  headline: "Real people build it. A real person answers.",
-  body:
-    "AI builds most of what we ship. A person checks it, and a person is who you talk to — on the first call, during the build, and any time something needs attention afterward. No chatbot, no screening AI, no ticket queue.",
-} as const;
+export const development =
+  "AI writes most of our code. We decide what to build and test it before release. When you hire us, you work directly with a person at Doyel Labs from the first conversation through launch and support.";
 
 /** Footer legal line — every page, small. */
 export const companyLegal =

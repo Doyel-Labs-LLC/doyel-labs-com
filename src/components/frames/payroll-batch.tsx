@@ -11,7 +11,7 @@ export function PayrollBatchFrame() {
       caption="Batch pay run — one form, many contractors"
     >
       <div className="pt-6">
-        <div className="grid grid-cols-3 gap-6 border-b border-line pb-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(90px,1fr))] gap-4 border-b border-line pb-4">
           <Stat label="Period" value="Sep 1 — 15" />
           <Stat label="Contractors" value={`${demoBatch.length}`} />
           <Stat label="Batch gross" value={`$${total.toFixed(2)}`} />

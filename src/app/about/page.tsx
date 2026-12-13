@@ -1,37 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
-  AccentChip,
   Body,
   Card,
-  Close,
   Eyebrow,
-  Feature,
   GhostLink,
   Grid2,
   H1,
   H2,
-  H3,
   Lead,
-  LogoMark,
   Page,
   Section,
   Split,
 } from "@/components/chrome";
 import { ContactWidget } from "@/components/contact-modal";
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { Illus } from "@/components/illus";
 import { Photo } from "@/components/photo";
 import { textLink } from "@/components/button-styles";
-import { site } from "@/lib/site";
+import { development, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: `About — ${site.company}, ${site.city}`,
-  description: `${site.company} is a software company in ${site.city}, formed ${site.founded}. It builds websites and custom software for businesses, and a person answers the phone.`,
+  description: `Meet ${site.company}, an independent software studio founded by ${site.founder} in ${site.city}. Learn about our products and how we use AI.`,
   alternates: { canonical: `https://${site.domain}/about/` },
   openGraph: {
     title: `About | ${site.companyShort}`,
-    description: `One company in ${site.city}. One person who answers the phone. Websites and custom software for businesses.`,
+    description: `The story behind our independent software studio in ${site.city}, our products and how we work.`,
     url: `https://${site.domain}/about/`,
     type: "website",
   },
@@ -61,28 +55,21 @@ export default function About() {
         <div className="grid grid-cols-1 items-center gap-12 [&>*]:min-w-0 md:grid-cols-[minmax(0,7fr)_minmax(0,6fr)] md:gap-10 lg:gap-16">
           <div>
             <div className="hero-in hero-in--1">
-              <Eyebrow>About</Eyebrow>
+              <Eyebrow>About Doyel Labs</Eyebrow>
             </div>
             <div className="hero-in hero-in--2">
               <H1>
-                One company. <span className="text-accent">One person who answers the phone.</span>
+                A studio in <span className="text-accent">Wyoming.</span>
               </H1>
             </div>
             <div className="hero-in hero-in--3">
               <Lead>
-                {site.company} is a software company in {site.city}, formed {site.founded}. It builds websites and custom
-                software for businesses, and keeps them running afterward.
+                In {site.founded}, {site.founder} started {site.companyShort} in {site.city}. Our products range from payroll software for postal contractors to a mobile game starring a dachshund.
               </Lead>
             </div>
             <div className="hero-in hero-in--4 mt-8 flex flex-wrap items-center gap-3">
-              <ContactWidget label="Talk to a person" />
-              <GhostLink href="/work/" small>
-                See our work
-              </GhostLink>
-            </div>
-            <div className="hero-in hero-in--5 mt-8 flex flex-wrap gap-2">
-              <AccentChip>{site.city}</AccentChip>
-              <AccentChip>{site.hoursShort}</AccentChip>
+              <GhostLink href="/#products" small>Explore products</GhostLink>
+              <ContactWidget label="Contact us" size="small" />
             </div>
           </div>
           <div className="hero-in hero-in--5 tilt-scene">
@@ -93,56 +80,37 @@ export default function About() {
         </div>
       </section>
 
-      {/* 2. WHY A PERSON */}
-        <Section className="reveal" id="why">
-          <Split visual={<Illus name="answer" className="mx-auto max-w-sm" />}>
-            <Eyebrow>Why a person</Eyebrow>
-            <H2>Plenty of tools will generate a website. Few people will answer the phone about it.</H2>
-            <Body>
-              Any tool can produce a site in an afternoon. What&apos;s hard to find is someone who will pick up in six
-              months when the form stops delivering or the hours change. That&apos;s the whole idea behind Doyel Labs.
-            </Body>
-            <Body>
-              You&apos;ll talk to a person. On the first call, during the build, and any time something needs attention
-              afterward. No chatbot, no screening AI, no ticket queue.
-            </Body>
-          </Split>
-        </Section>
-
-      {/* 3. HOW WE USE AI */}
-        <Section className="reveal" id="ai">
-          <Eyebrow>How we use AI</Eyebrow>
-          <H2>AI builds most of it. A person answers for all of it.</H2>
+      <Section className="reveal" id="why">
+        <Split reverse visual={<Photo name="work-steadfast-context" fallback="flow" alt="A delivery vehicle on a Montana highway at dawn" />}>
+          <Eyebrow>Where we started</Eyebrow>
+          <H2>Payroll on a postal route.</H2>
           <Body>
-            We say this plainly because most companies won&apos;t: the majority of the code, layouts, and first-draft
-            copy we ship is generated with AI. It&apos;s why a real website costs what it costs. Here is where the line
-            sits.
+            Our founder also owns SteadFast Transportation. The company needed a way to check wages, prepare pay runs and keep records for its USPS delivery routes. Those needs shaped the payroll workspace we built for SteadFast.
           </Body>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            <Feature step="01" title="AI does the building">
-              Code, tests, layouts, and first-pass copy. Most of the hours in a project are AI hours, and that&apos;s the
-              point.
-            </Feature>
-            <Feature step="02" title="A person reviews every change">
-              A person reads every change before it goes in. Nothing ships because a tool said it was done.
-            </Feature>
-            <Feature step="03" title="A person decides what ships">
-              What gets built, what gets cut, and when it goes live are human calls. So is the phone.
-            </Feature>
-          </div>
-        </Section>
+          <Body>
+            Today we’re developing RouteWage for other route operators. We’re also exploring different parts of daily life with ConnectionLoop, BAI Desk and Doxie Drop.
+          </Body>
+          <div className="mt-6"><Link href="/work/" className={link}>Read the SteadFast story</Link></div>
+        </Split>
+      </Section>
+
+      <Section className="reveal" id="ai" tone="warm">
+        <Eyebrow>How we use AI</Eyebrow>
+        <H2>Development and personal support.</H2>
+        <Body>{development}</Body>
+        <div className="mt-6"><Link href="/how-we-work/" className={link}>How client projects work</Link></div>
+      </Section>
 
       {/* 4. THE FACTS */}
         <Section className="reveal" id="facts">
-          <Eyebrow>The facts</Eyebrow>
-          <H2>The plain details.</H2>
+          <H2>Company details</H2>
           <div className="mt-10">
             <Grid2>
               <Card title="Legal name">
                 {site.company}, a Wyoming limited liability company.
               </Card>
               <Card title="Location">{site.city}. Working with businesses anywhere in the United States.</Card>
-              <Card title="Founded">{site.founded}.</Card>
+              <div id="founder"><Card title="Founder">{site.founder} · {site.founded}</Card></div>
               <Card title="Contact">
                 <a href={`mailto:${site.supportEmail}`} className={link}>
                   {site.supportEmail}
@@ -167,58 +135,6 @@ export default function About() {
           </div>
         </Section>
 
-      {/* 5. WHO ANSWERS */}
-        <Section className="reveal" id="who-answers">
-          <Eyebrow>Who you&apos;ll talk to</Eyebrow>
-          <H2>The person on the other end.</H2>
-          <div className="mt-10 grid items-start gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-16">
-            <div className="rounded-card border border-line bg-surface p-7 shadow-card md:p-9">
-              <LogoMark size={40} />
-              <p className="mt-6 font-display text-h3 font-medium text-ink">A person at {site.companyShort}</p>
-              <p className="mt-1 text-small text-mute">
-                {site.city} · {site.hoursShort}
-              </p>
-              <ul className="mt-6 space-y-2 border-t border-line pt-5 text-small">
-                <li>
-                  <a href={site.phoneHref} className={link}>
-                    {site.phone}
-                  </a>
-                </li>
-                <li>
-                  <a href={`mailto:${site.supportEmail}`} className={link}>
-                    {site.supportEmail}
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <Body className="mt-0">
-                {site.companyShort} grew up next to a working transportation company. That&apos;s where the payroll
-                workspace came from: a real operation that needed pay runs, wage checks, and records done properly.
-              </Body>
-              <Body>
-                The same person takes your first call, watches the build, and picks up when something needs changing. You
-                won&apos;t be handed off.
-              </Body>
-              <div className="mt-10">
-                <H3>In the lab</H3>
-              </div>
-              <Body className="mt-3">
-                Four products of our own are in testing — a payroll tool, a family calendar, a game, and a trading desk.
-                None is for sale yet.{" "}
-                <Link href="/work/#lab" className={link}>
-                  See them on the work page
-                </Link>
-                .
-              </Body>
-            </div>
-          </div>
-        </Section>
-
-      {/* 6. CLOSE */}
-      <Close title="Have a business and an idea? Start there.">
-        One paragraph about what you do is enough. A person reads it and replies.
-      </Close>
     </Page>
   );
 }

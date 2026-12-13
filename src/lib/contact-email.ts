@@ -169,7 +169,7 @@ export function renderReceiptHtml(v: { name: string }): string {
 
   const body = `
   ${h1(heading)}
-  ${p(`Your note reached ${brand.short}. A person — not a chatbot — will read it and reply ${response.window}, ${response.usually}.`)}
+  ${p(`Your note reached ${brand.short}. We’ll reply personally ${response.window}, ${response.usually}.`)}
   <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-top:22px;">
     ${step("1", "A person reads what you wrote.")}
     ${step("2", "We reply by email with an answer or a time to talk.")}
@@ -190,7 +190,7 @@ export function renderReceiptText(v: { name: string }): string {
   const first = safeFirstName(v.name);
   return (
     `${first ? `Thank you, ${first}.` : "Thank you."} We have your message.\n\n` +
-    `Your note reached ${brand.short}. A person — not a chatbot — will read it and reply ${response.window}, ${response.usually}.\n\n` +
+    `Your note reached ${brand.short}. We’ll reply personally ${response.window}, ${response.usually}.\n\n` +
     `What happens next:\n` +
     `  1. A person reads what you wrote.\n` +
     `  2. We reply by email with an answer or a time to talk.\n` +
