@@ -49,7 +49,9 @@ function ProductCard({ p }: { p: Product }) {
   return (
     <a href={p.url} target="_blank" rel="noopener noreferrer" className="reveal product-entry group flex flex-col rounded-xl" aria-label={`Visit ${p.name} at ${new URL(p.url).hostname} (opens in a new tab)`}>
       <div className={`prod-shot prod-shot--${p.key}`}>
-        <ProductArt product={p} />
+        <div className="device-stage">
+          <ProductArt product={p} />
+        </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <h3 className="font-display text-[clamp(26px,3vw,34px)] font-medium leading-tight tracking-tight group-hover:text-accentInk">{p.name}</h3>

@@ -24,8 +24,8 @@ export default function Home() {
           <span className="accent-bar" aria-hidden="true" />
           Independent software studio
         </p>
-        <h1 className="hero-in hero-in--2 mt-6 font-display">
-          Software for <br /><em>work &amp; play.</em>
+        <h1 className="mt-6 font-display">
+          <span>Software for</span> <br /><em>work &amp; play.</em>
         </h1>
         <p className="hero-in hero-in--3 mt-6 max-w-[460px] text-[18px] leading-relaxed md:text-lead">
           From postal routes to family calendars, Doyel Labs makes software for the workday and the hours in between.
@@ -53,7 +53,7 @@ export default function Home() {
       <section id="products" className="scroll-mt-[-23px] pt-12 md:pt-16">
         <div className="mb-9 flex flex-wrap items-center gap-3 md:gap-8">
           <h2 className="font-display text-h2Sm md:text-h2">Our products</h2>
-          <span className="h-px flex-1 bg-line2" />
+          <span className="product-rule h-px flex-1 bg-line2" />
           <a href="#updates" className="text-[15px] font-semibold text-accentInk hover:underline">From the Lab <span aria-hidden="true">↓</span></a>
         </div>
         <ProductCatalog />
@@ -61,7 +61,7 @@ export default function Home() {
 
       <LabUpdates />
 
-      <Section className="reveal">
+      <Section className="reveal studio-story">
         <Split reverse visual={
           <img src="/media/generated/work-steadfast-context.webp" alt="A delivery vehicle on an open Montana highway at sunrise"
             width={960} height={720} loading="lazy" className="w-full rounded-card shadow-lift" />

@@ -79,6 +79,50 @@ test.describe("public pages stay intact under the generated CSP", () => {
     });
   }
 
+  test("device motion settles, keeps links still and honors live preference changes", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(base, { waitUntil: "networkidle" });
+    const shot = page.locator(".prod-shot--routewage");
+    const card = page.locator('#products a[href="https://routewage.com"]');
+    const stage = shot.locator(".device-stage");
+    await expect(card).toHaveClass(/waiting/);
+    await shot.scrollIntoViewIfNeeded();
+    await expect(card).toHaveClass(/arrived/);
+    await expect(shot.locator(".device-display")).toHaveCSS("transform", "none");
+    const before = await card.boundingBox();
+    await shot.hover({ position: { x: 70, y: 70 } });
+    await expect(shot).toHaveClass(/tracking/);
+    await expect(stage).toHaveCSS("transform", /^matrix3d/);
+    expect(await card.boundingBox()).toEqual(before);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(page.locator(".waiting, .arrived, .tracking")).toHaveCount(0);
+    await expect(stage).toHaveCSS("transform", "none");
+    await expect(page.locator(".studio-landscape")).toHaveCSS("animation-name", "none");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await shot.hover({ position: { x: 120, y: 90 } });
+    await expect(shot).toHaveClass(/tracking/);
+    await page.mouse.move(0, 0);
+    await expect(shot).not.toHaveClass(/tracking/);
+    await expect(shot).not.toHaveAttribute("style", /--aim/);
+  });
+
+  test("touch visitors can scroll through the catalog without pointer effects", async ({ browser }) => {
+    const page = await browser.newPage({ hasTouch: true, viewport: { width: 390, height: 844 } });
+    try {
+      await page.goto(base, { waitUntil: "networkidle" });
+      const shot = page.locator(".prod-shot--bai");
+      await shot.scrollIntoViewIfNeeded();
+      await expect(page.locator('#products a[href="https://baidesk.app"]')).toHaveClass(/arrived/);
+      await shot.hover();
+      await expect(shot.locator(".device-stage")).toHaveCSS("transform", "none");
+      await expect(page.locator(".tracking")).toHaveCount(0);
+    } finally {
+      await page.close();
+    }
+  });
+
   test("visitors can navigate services by keyboard and start a project inquiry", async ({ page }) => {
     await page.goto(base, { waitUntil: "networkidle" });
     const menu = page.locator("header summary");

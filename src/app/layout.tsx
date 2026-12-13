@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./motion.css";
 import { Analytics } from "@/components/analytics";
 import { Motion } from "@/components/motion";
 import { site, studioDescription, studioTitle } from "@/lib/site";
