@@ -15,6 +15,7 @@ export interface AnalyticsReport {
   sampled: boolean;
   maxSampleInterval: number | null;
   trend: Array<{ time: string; pageViews: number; visits: number }>;
+  technology: { rows: { device: string; os: string; browser: string; pageViews: number; visits: number }[]; limited: boolean };
   breakdowns: Record<BreakdownKey, { rows: AnalyticsRow[]; limited: boolean }>;
 }
 export type AnalyticsFailureCode =
@@ -40,6 +41,10 @@ export function isAnalyticsReport(value: unknown): value is AnalyticsReport {
     !(value.maxSampleInterval === null || (count(value.maxSampleInterval) && value.maxSampleInterval >= 1)) ||
     !Array.isArray(value.trend) || value.trend.length > 32 ||
     !value.trend.every((row) => object(row) && date(row.time) && count(row.pageViews) && count(row.visits)) ||
+    !object(value.technology) || typeof value.technology.limited !== "boolean" ||
+    !Array.isArray(value.technology.rows) || value.technology.rows.length > 200 ||
+    !value.technology.rows.every(row => object(row) && count(row.pageViews) && count(row.visits) &&
+      [row.device, row.os, row.browser].every(label => typeof label === "string" && label.length <= 40)) ||
     !object(value.breakdowns)
   ) return false;
   const breakdowns = value.breakdowns;

@@ -34,17 +34,25 @@ export async function loadClicks(env: LocationEnv, period: AnalyticsPreset, now 
   const { db, kv } = locationReadConfig(env);
   await rateLimit(kv, now.getTime(), "products");
   const { from, to } = dateWindow(period, now);
-  const result = await db.prepare(`SELECT product, SUM(clicks) AS clicks, MAX(clicks) AS peak
-    FROM product_click_hourly WHERE bucket_hour BETWEEN ? AND ? GROUP BY product`)
-    .bind(Date.parse(from) / 1000, hourSeconds(now)).all<{ product: string; clicks: number; peak: number }>();
+  const interval = period === "24h" ? 3600 : 86400;
+  const result = await db.prepare(`SELECT product, bucket_hour - (bucket_hour % ?) AS bucket,
+      SUM(clicks) AS clicks, MAX(clicks) AS peak
+    FROM product_click_hourly WHERE bucket_hour BETWEEN ? AND ?
+    GROUP BY product, bucket ORDER BY bucket`)
+    .bind(interval, Date.parse(from) / 1000, hourSeconds(now))
+    .all<{ product: string; clicks: number; peak: number; bucket: number }>();
   if (!result.success || result.results.some(row => !isProductKey(row.product))) {
     throw new AnalyticsError("unavailable", 503, "Product counts are unavailable.");
   }
   const report = {
     period, from, to, collectionEnabled: env.LOCATION_ANALYTICS_ENABLED === "true",
     rows: products.map(({ key }) => {
-      const row = result.results.find(r => r.product === key);
-      return { product: key, clicks: row ? row.clicks : 0, capped: row?.peak === hourlyClickLimit };
+      const points = result.results.filter(r => r.product === key);
+      return {
+        product: key, clicks: points.reduce((sum, point) => sum + point.clicks, 0),
+        capped: points.some(point => point.peak === hourlyClickLimit),
+        trend: points.map(point => ({ time: new Date(point.bucket * 1000).toISOString(), clicks: point.clicks })),
+      };
     }),
   };
   if (!isClickReport(report, period)) throw new AnalyticsError("unavailable", 503, "Invalid product totals.");

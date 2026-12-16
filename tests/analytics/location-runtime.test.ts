@@ -127,6 +127,7 @@ test("clicks are isolated, atomic hourly counts with bounded retention and owner
     assert.match(response.headers.get("Cache-Control")!, /no-store/);
     const report = await response.json();
     assert.ok(isClickReport(report, period));
+    assert.equal(report.rows.find(r => r.product === "doxiedrop")?.trend.at(-1)?.clicks, 5);
     assert.deepEqual(Object.fromEntries(report.rows.map(r => [r.product, r.clicks])), {
       doxiedrop: 5, bai: 0, routewage: period === "30d" ? 7 : 0, connectionloop: period === "24h" ? 0 : 3,
     });
@@ -277,6 +278,9 @@ test("unknown and bounded trusted geo values are explicit; SQL-shaped labels are
   assert.equal((await unknown.post()).status, 202);
   const report = await (await unknown.read()).json();
   assert.ok(isLocationReport(report));
+  assert.equal(report.cityCount, 0);
+  assert.equal(report.countryCount, 0);
+  assert.equal(report.unknownCityViews, 1);
   assert.deepEqual(report.breakdowns.cities.rows, [{ country: "?", region: "?", city: "?", pageViews: 1 }]);
   const attack = "Casper'); DROP TABLE location_hourly;--";
   const quoted = await runtime(t, { cf: { country: "US", region: "A".repeat(100), city: attack } });
@@ -308,6 +312,9 @@ test("signed native owner reads each UTC preset, independent top20 tables and bo
     const from = Date.parse(dateWindow(period, now).from) / 1000;
     assert.equal(report.pageViews, dates.filter((bucket) => bucket >= from).length + 23);
     assert.equal(report.from, dateWindow(period, now).from);
+    assert.ok(report.cityCount >= 23);
+    assert.ok(report.places.rows.length >= 23);
+    assert.equal(report.unknownCityViews, 0);
     assert.equal(report.breakdowns.cities.rows.length, 20);
     assert.equal(report.breakdowns.cities.limited, true);
     assert.equal(report.breakdowns.regions.rows.length, 20);

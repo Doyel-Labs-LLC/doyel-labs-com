@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyticsFailureCode, AnalyticsPreset, AnalyticsReport, BreakdownKey } from "@/lib/analytics-contract";
 import { isAnalyticsReport } from "@/lib/analytics-contract";
+import { TrafficTrend, intervalLabel } from "./traffic-trend";
+import { TechnologyDashboard } from "./technology-dashboard";
+import { ExportCsv, number, RankedTable } from "./report-tools";
 import { ProductDashboard } from "./product-dashboard";
 import { LocationDashboard } from "./location-dashboard";
 
@@ -25,14 +28,11 @@ const messages: Record<AnalyticsFailureCode, { title: string; detail: string }> 
 };
 const sections: Array<[BreakdownKey, string]> = [
   ["paths", "Popular pages"], ["referrers", "Referral hosts"], ["countries", "Countries"],
-  ["devices", "Devices"], ["browsers", "Browsers"], ["operatingSystems", "Operating systems"],
 ];
-const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
 const timestamp = (value: string) => new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
 }).format(new Date(value));
-const control = "min-h-11 rounded-md border border-line2 bg-surface px-4 py-2 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
-
 export function AnalyticsDashboard() {
   const [preset, setPreset] = useState<AnalyticsPreset>("7d");
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -99,109 +99,106 @@ export function AnalyticsDashboard() {
 
   const report = state.kind === "report" ? state.report : null;
   const error = state.kind === "error" ? messages[state.code] : null;
+  const ready = report?.status === "ready" ? report : null;
+  const best = ready?.trend.slice().sort((a,b) => b.pageViews - a.pageViews)[0];
+  const loading = state.kind === "loading";
   return (
-    <main id="main" className="mx-auto max-w-band px-5 py-8 sm:px-8 sm:py-12">
-      <header className="mb-8 flex flex-wrap items-start justify-between gap-5 border-b border-line pb-7">
-        <div>
-          <p className="mb-2 text-sm text-accent">Doyel Labs / Private</p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Website analytics</h1>
-          <p className="mt-3 max-w-prose text-base text-mute">Aggregate activity, not individual visitors.</p>
-        </div>
-        <a href="/cdn-cgi/access/logout" className={control}>Sign out</a>
-      </header>
-      <div className="mb-7 flex flex-wrap items-end gap-3">
-        <div>
-          <label htmlFor="analytics-period" className="mb-2 block text-sm text-mute">Date range (UTC)</label>
-          <select id="analytics-period" value={preset} className={control}
-            disabled={state.kind === "loading"}
-            onChange={(event) => setPreset(event.target.value as AnalyticsPreset)}>
-            <option value="24h">Last 24 hours</option>
-            <option value="7d">Last 7 days</option>
-            <option value="30d">Last 30 days</option>
-          </select>
-        </div>
-        <button className={control} disabled={state.kind === "loading" || cooldown} onClick={() => { setRevision(value => value + 1); void load(); }}>
-          {state.kind === "loading" ? "Loading..." : cooldown ? "Please wait..." : "Refresh"}
-        </button>
-      </div>
-      <div role="status" aria-live="polite" aria-atomic="true" className="mb-6 text-mute">
-        {state.kind === "loading" && "Loading aggregate analytics..."}
-        {state.kind === "paused" && "Metrics cleared while this tab was away. Refresh to load again."}
-        {error && <><h2 className="mb-2 text-xl font-medium text-ink">{error.title}</h2><p>{error.detail}</p></>}
-        {state.kind === "error" && state.code === "unauthorized" && (
-          <a href="/admin/analytics/" className="mt-4 inline-block text-accent underline underline-offset-4">Reload and sign in</a>
-        )}
-        {report && <p>Updated {timestamp(report.updatedAt)} UTC. Current period is partial.</p>}
-      </div>
-      {report?.status === "empty" && (
-        <section className="rounded-lg border border-line2 bg-surface p-6">
-          <h2 className="text-xl font-medium">No reported activity</h2>
-          <p className="mt-2 text-mute">The provider returned no page views for this range. This does not prove nobody visited. Collection, delivery, or reporting delay may affect results.</p>
-        </section>
-      )}
-      {report?.status === "ready" && (
-        <>
-          <p className="mb-4 text-sm text-mute">{timestamp(report.from)} to {timestamp(report.to)} UTC</p>
-          <div className="mb-7 grid gap-4 sm:grid-cols-2">
-            {[["Page views", report.pageViews], ["Visits", report.visits]].map(([title, value]) => (
-              <section key={title} className="rounded-lg border border-line2 bg-surface p-6">
-                <h2 className="text-base text-mute">{title}</h2>
-                <p className="mt-2 text-4xl font-semibold tabular-nums">{number.format(Number(value))}</p>
-              </section>
-            ))}
-          </div>
-          <p className="mb-7 text-sm text-mute">
-            {report.sampled
-              ? "Sampled estimates. Counts are scaled by the provider; totals and breakdowns may differ."
-              : "No sampling reported for these results. Blocked or missing beacons can still undercount activity."}
-          </p>
-        </>
-      )}
-      {state.kind !== "paused" && <ProductDashboard key={`${preset}-${revision}`} period={preset} />}
-      {report?.status === "ready" && (
-        <>
-          <section className="mb-7 rounded-lg border border-line2 bg-surface p-5 sm:p-6">
-            <h2 className="mb-5 text-xl font-medium">{report.granularity === "hour" ? "Hourly" : "Daily"} trend</h2>
-            <div className="flex h-28 items-end gap-1" aria-hidden="true">
-              {report.trend.map((row) => (
-                <div key={row.time} className="min-w-0 flex-1 rounded-t bg-accent"
-                  style={{ height: `${Math.max(1, row.pageViews / Math.max(1, ...report.trend.map((point) => point.pageViews)) * 100)}%` }} />
-              ))}
+    <main id="main" className="reports">
+      <header>
+        <div className="wrap">
+          <div className="spread brandline">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="mark"><i/><i/><i/><i/></span>
+              <span className="wordmark">Doyel Labs</span><span className="owner">Private</span>
             </div>
-            <p className="mt-3 text-sm text-mute">Reported time buckets only. Missing intervals are not filled with zeros.</p>
-            <details className="mt-5">
-              <summary className="min-h-11 cursor-pointer py-2 text-accent">View trend values</summary>
-              <table className="w-full text-left text-sm">
-                <caption className="sr-only">Reported time buckets in UTC. Missing buckets are not filled with zeros.</caption>
-                <thead><tr className="border-b border-line2"><th scope="col" className="py-3">UTC</th><th scope="col" className="text-right">Views</th><th scope="col" className="text-right">Visits</th></tr></thead>
-                <tbody>{report.trend.map((row) => (
-                  <tr key={row.time} className="border-b border-line"><th scope="row" className="py-3 font-normal">{timestamp(row.time)}</th><td className="text-right tabular-nums">{number.format(row.pageViews)}</td><td className="text-right tabular-nums">{number.format(row.visits)}</td></tr>
-                ))}</tbody>
-              </table>
-            </details>
-          </section>
-          <div className="grid gap-5 md:grid-cols-2">
-            {sections.map(([key, title]) => (
-              <section key={key} className="min-w-0 rounded-lg border border-line2 bg-surface p-5 sm:p-6">
-                <h2 className="mb-3 text-xl font-medium">{title}</h2>
-                <table className="w-full table-fixed text-left text-base">
-                  <caption className="sr-only">{title} by page views</caption>
-                  <thead><tr className="border-b border-line2 text-sm text-mute"><th scope="col" className="w-3/4 py-3 font-normal">Name</th><th scope="col" className="text-right font-normal">Views</th></tr></thead>
-                  <tbody>{report.breakdowns[key].rows.map((row) => (
-                    <tr key={row.label} className="border-b border-line"><th scope="row" className="break-words py-3 pr-4 font-normal">{row.label}</th><td className="text-right tabular-nums">{number.format(row.pageViews)}</td></tr>
-                  ))}</tbody>
-                </table>
-                {report.breakdowns[key].limited && <p className="mt-3 text-sm text-mute">Top results only; normalized groups may be partial.</p>}
-              </section>
-            ))}
+            <a href="/cdn-cgi/access/logout">Sign out</a>
           </div>
-        </>
-      )}
-      <LocationDashboard />
-      <footer className="mt-8 max-w-prose border-t border-line pt-6 text-sm leading-relaxed text-mute">
-        <p>Visits are arrivals from another website or a direct link, not unique people. No names, IP addresses, reading time, or individual browsing history are shown.</p>
-        <p className="mt-3">When activated, this dashboard reads Cloudflare Web Analytics. Paths are limited to published pages; query strings, fragments, and unknown paths are not displayed. Countries are approximate. No automatic refresh.</p>
-      </footer>
+          <div className="spread mast">
+            <h1 className="font-display">Website <em>analytics</em></h1>
+            <div className="controls">
+              <div><label htmlFor="analytics-period">Date range (UTC)</label>
+                <select id="analytics-period" value={preset} disabled={loading}
+                  onChange={event => setPreset(event.target.value as AnalyticsPreset)}>
+                  <option value="24h">Last 24 hours</option>
+                  <option value="7d">Last 7 days</option>
+                  <option value="30d">Last 30 days</option>
+                </select>
+              </div>
+              <button className="action" disabled={loading || cooldown}
+                onClick={() => { setRevision(value => value + 1); void load(); }}>
+                {loading ? "Loading..." : "Refresh all"}
+              </button>
+            </div>
+          </div>
+          <nav aria-label="Report sections">
+            <a href="#overview">Overview</a>
+            {state.kind !== "paused" && <a href="#products">Products</a>}
+            {ready && <><a href="#technology">Devices &amp; OS</a><a href="#audience">Traffic sources</a></>}
+            <a href="#locations">Locations</a>
+          </nav>
+        </div>
+      </header>
+      <div className="wrap" id="overview">
+        <div role="status" aria-live="polite" aria-atomic="true" className="statusline spread">
+          {loading && "Loading aggregate analytics..."}
+          {state.kind === "paused" && "Metrics cleared while this tab was away. Refresh to load again."}
+          {error && <div><h2>{error.title}</h2><p>{error.detail}</p></div>}
+          {state.kind === "error" && state.code === "unauthorized" && (
+            <a href="/admin/analytics/" className="text-accent underline">Reload and sign in</a>
+          )}
+          {report && <><b>{timestamp(report.from)} – {timestamp(report.to)} UTC</b>
+            <span>Updated {timestamp(report.updatedAt)} UTC · Current {report.granularity} is partial</span></>}
+        </div>
+        {report?.status === "empty" && (
+          <section className="paper mb-5">
+            <h2 className="font-display">No reported activity</h2>
+            <p className="note">The provider returned no page views for this range. This does not prove nobody visited. Collection, delivery or reporting delays can affect results.</p>
+          </section>
+        )}
+        {ready && <>
+          <div className="metrics">
+            {[
+              ["Page views", number.format(ready.pageViews), "Including repeat views"],
+              ["Visits", number.format(ready.visits), "Direct or external arrivals"],
+              ["Views per visit", ready.visits ? (ready.pageViews / ready.visits).toFixed(2) : "—", "Page views ÷ visits"],
+              ["Peak " + ready.granularity, best ? number.format(best.pageViews) : "—",
+                best ? "Views · " + intervalLabel(best.time, ready.granularity === "hour") + " UTC" : "No intervals reported"],
+            ].map(([title, value, description]) => <section key={title}>
+              <h2>{title}</h2><strong>{value}</strong><p className="note">{description}</p>
+            </section>)}
+          </div>
+          <p className="note mb-5">{ready.sampled
+            ? "Sampled estimates. Counts are scaled by Cloudflare. Totals and breakdowns can differ."
+            : "Cloudflare Web Analytics · No sampling reported. Blocked beacons can reduce counts."}</p>
+        </>}
+        <div className={ready ? "pair" : ""}>
+          {ready && <TrafficTrend report={ready} />}
+          {state.kind !== "paused" && <ProductDashboard key={`${preset}-${revision}`} period={preset} />}
+        </div>
+        {ready && <>
+          <TechnologyDashboard report={ready} />
+          <section id="audience" className="chapter">
+            <div className="spread">
+              <h2 className="font-display">Pages &amp; traffic sources</h2>
+              <ExportCsv name="sources" range={ready} data={() => [
+                ["Category", "Name", "Page views", "Sampled", "Limited"],
+                ...sections.flatMap(([key,title]) => ready.breakdowns[key].rows.map(row =>
+                  [title, row.label, row.pageViews, ready.sampled, ready.breakdowns[key].limited])),
+              ]} />
+            </div>
+            <p className="note mb-4">Cloudflare · Share is calculated within the displayed rows of each table. Select a column heading to sort.</p>
+            <div className="three">
+              {sections.map(([key, title]) => <RankedTable key={key} title={title} {...ready.breakdowns[key]} />)}
+            </div>
+          </section>
+        </>}
+        <LocationDashboard key={`geo-${preset}-${revision}`} initialPeriod={preset} />
+        <footer>
+          <div className="spread"><h2 className="font-display">Reading the numbers</h2><a href="#main">Back to top ↑</a></div>
+          <p>Visits count direct or external arrivals. One person can visit several times. Traffic, product clicks and location counts come from separate measurements and cannot be matched to individuals.</p>
+          <p>Reports clear when you leave this tab. Refresh manually to reload. CSV files contain aggregate counts and remain on your device after sign-out.</p>
+        </footer>
+      </div>
     </main>
   );
 }

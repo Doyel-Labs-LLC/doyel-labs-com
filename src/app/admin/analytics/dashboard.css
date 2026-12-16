@@ -1,0 +1,124 @@
+.reports {
+  --ink: #112f33;
+  --muted: #535958;
+  --rule: #19313826;
+  --accent: #076778;
+  --gold: #f2b455;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  padding-bottom: 64px;
+  overflow-wrap: anywhere;
+}
+.reports .wrap { width: min(1240px, 92%); margin: auto; }
+.reports .spread, .reports .controls, .reports nav, .reports .legend {
+  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+}
+.reports .spread { justify-content: space-between; }
+.reports header {
+  background: radial-gradient(ellipse at 80% 0%, #20454a, transparent 58%), #102629;
+  color: #fff9ed;
+}
+.reports .brandline { border-bottom: 1px solid #ffffff26; min-height: 68px; font-size: 14px; }
+.reports .brandline a, .reports nav a { padding-block: 12px; }
+.reports header a:hover { color: var(--gold); }
+.reports header :focus-visible { outline-color: var(--gold); }
+.reports .owner { color: #f6c47a; padding-left: 14px; border-left: 1px solid #ffffff45; }
+.reports .mark { width: 24px; height: 24px; display: grid; gap: 2px; grid-template-columns: 1fr 1fr; }
+.reports .mark i { background: #fcf5e9; border-radius: 2px; }
+.reports .mark i:first-child { opacity: .4; }
+.reports .mark i:nth-child(2) { opacity: .7; }
+.reports .mark i:last-child { background: #10c7eb; }
+.reports .mast { padding-block: 26px 18px; }
+.reports h1 { font-size: clamp(2.1rem,4.4vw,3.65rem); line-height: 1.1; letter-spacing: -.035em; }
+.reports h1 em { color: #f7c576; }
+.reports nav { color: #f1edde; gap: 0 clamp(14px,3vw,36px); font-size: 15px; font-weight: 500; padding-bottom: 6px; }
+.reports .controls { align-items: end; gap: 10px; }
+.reports label { font-size: 14px; font-weight: 500; min-width: 0; }
+.reports select, .reports .action {
+  display: block; width: 100%; min-height: 44px; margin-top: 5px; padding: 8px 14px; font-size: 16px;
+  border: 1px solid #24404355; border-radius: 9px; background: #fffaf2; color: var(--ink);
+}
+.reports select { padding-right: 22px; }
+.reports .action { background: var(--ink); color: #fffaf2; width: auto; font-weight: 600; }
+.reports header .action { color: var(--ink); background: var(--gold); min-width: 125px; }
+.reports button:not(:disabled):hover { filter: brightness(.92); }
+.reports :disabled { cursor: not-allowed; opacity: .7; }
+.reports .statusline { padding-block: 22px; font-size: 14px; color: var(--muted); }
+.reports .statusline b { color: var(--ink); font-weight: 600; }
+.reports .note, .reports footer p { color: var(--muted); font-size: 14px; line-height: 1.5; }
+.reports .metrics, .reports .pair, .reports .three, .reports .facets {
+  display: grid; gap: 18px; align-items: start;
+}
+.reports .metrics { grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0 0 14px; align-items: stretch; }
+.reports .pair { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.reports .three { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.reports .facets { grid-template-columns: repeat(3,minmax(0,1fr)) auto; align-items: end; margin: 18px 0 8px; }
+.reports .paper, .reports .metrics section {
+  padding: clamp(16px,1.8vw,26px); min-width: 0; border-radius: 18px;
+  border: 1px solid var(--rule); background: #fbf6ec; box-shadow: 0 6px 18px #39290609;
+}
+.reports .metrics :is(h2,h3) { font-weight: 600; font-size: 15px; color: var(--accent); }
+.reports .metrics strong { display: block; font-size: clamp(1.9rem,3vw,2.65rem); font-weight: 500; line-height: 1.33; letter-spacing: -.035em; }
+.reports .selection { margin: 6px 0 14px; font-weight: 600; color: #144951; }
+.reports .chapter { margin-top: 38px; border-top: 1px solid #19313840; padding-top: 30px; }
+.reports .chapter > .spread:first-child { margin-bottom: 10px; }
+.reports h2.font-display { font-size: clamp(1.7rem,3vw,2.25rem); line-height: 1.22; letter-spacing: -.02em; }
+.reports .paper :is(h2,h3) { font-size: clamp(1.35rem,2.4vw,1.65rem); }
+.reports .export { display: inline-flex; align-items: center; gap: 6px; padding: 8px 10px; border: 1px solid #0767784d; border-radius: 9px; color: #035d69; font-weight: 600; font-size: 14px; }
+.reports .export:hover { background: #0767780c; }
+.reports table { width: 100%; font-size: 15px; text-align: left; }
+.reports tr { border-bottom: 1px solid var(--rule); }
+.reports th, .reports td { padding: 11px 0; font-weight: 500; }
+.reports tr > :not(:first-child) { text-align: right; padding-left: 10px; }
+.reports table thead th { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.reports thead button { color: var(--accent); min-height: 30px; }
+.reports table tfoot tr { border: 0; }
+.reports table tfoot :is(th,td) { font-weight: 700; }
+.reports .ranked td, .reports .clicks > div td { white-space: nowrap; }
+.reports #locations .metrics { margin-top: 12px; }
+.reports tbody td:last-child { color: var(--muted); }
+.reports .track { height: 5px; border-radius: 4px; background: #10373b12; margin-top: 7px; overflow: hidden; }
+.reports .track div { height: 100%; border-radius: inherit; background: #0b7781; }
+.reports .ranked .note, .reports .clicks .note { margin-top: 10px; }
+.reports summary { padding-block: 12px; cursor: pointer; color: var(--accent); font-weight: 600; font-size: 15px; }
+.reports .legend { font-size: 14px; margin-top: 10px; }
+.reports .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 7px; border-radius: 3px; background: #087380; }
+.reports .legend span:last-child::before { background: #d9932d; }
+.reports .plot { position: relative; display: flex; height: 192px; margin: 26px 10px 42px 38px; }
+.reports .gridline { position: absolute; width: 100%; border-bottom: 1px dashed #19313830; pointer-events: none; }
+.reports .gridline span { white-space: nowrap; position: absolute; right: calc(100% + 8px); transform: translateY(-50%); color: var(--muted); font-size: 12px; }
+.reports .slot { position: relative; flex: 1; display: flex; align-items: end; justify-content: center; gap: 4%; min-width: 0; }
+.reports .slot[aria-pressed=true] { background: #08738010; box-shadow: 0 2px #087380; }
+.reports .slot span { width: 36%; max-width: 24px; background: #087380; border-radius: 4px 4px 0 0; }
+.reports .slot span:nth-child(2) { background: #d9932d; }
+.reports .gap-slot { background-image: repeating-linear-gradient(135deg,#2639340b 0 2px,transparent 2px 7px); }
+.reports .slot small { position: absolute; top: calc(100% + 8px); white-space: nowrap; color: var(--muted); font-size: 12px; }
+.reports .slot:last-child small { right: -9px; }
+.reports .readout { color: #114d53; background: #0c768110; font-weight: 600; padding: 10px; margin-bottom: 10px; border-radius: 9px; font-size: 15px; }
+.reports footer { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 24px; }
+.reports footer p { margin-top: 8px; max-width: 85ch; }
+@media (max-width: 1020px) {
+  .reports .metrics, .reports .three { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .reports .pair { grid-template-columns: 1fr; }
+  .reports .facets { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .reports .three, .reports .facets { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .reports .brandline { font-size: 12px; min-height: 56px; }
+  .reports .mark { width: 18px; height: 18px; }
+  .reports .owner { padding-left: 10px; }
+  .reports .metrics { gap: 9px; }
+  .reports .metrics section { padding: 12px; border-radius: 12px; }
+  .reports .metrics :is(h2,h3), .reports .metrics p { font-size: 13px; }
+  .reports .mast { padding: 18px 0 10px; }
+  .reports .statusline { padding-block: 14px; gap: 3px; font-size: 13px; }
+  .reports .controls { width: 100%; }
+  .reports .controls > div { flex: auto; }
+  .reports .controls :is(button,select) { min-width: 0; padding-inline: 8px; }
+  .reports nav { font-size: 14px; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 20px; }
+  .reports nav a { padding-block: 8px; }
+  .reports .plot { height: 155px; margin-left: 30px; }
+  .reports .slot small { font-size: 10px; }
+  .reports table { font-size: 14px; }
+  .reports .chapter { margin-top: 24px; padding-top: 18px; }
+}

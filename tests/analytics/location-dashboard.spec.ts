@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import type { LocationReport } from "../../src/lib/location-contract";
 import { adaptReport, dateWindow } from "../../server/analytics/provider";
@@ -9,7 +10,8 @@ const location: LocationReport = {
   status: "ready", source: "first_party_hourly", period: "7d",
   from: window.from, to: window.to, updatedAt: window.to,
   collectionStart: "2026-09-22T12:00:00.000Z", collectionEnabled: true,
-  pageViews: 5000, acceptedHours: 2, dailyCap: 5000, cappedDays: ["2026-09-22"],
+  pageViews: 5000, cityCount: 1, countryCount: 1, unknownCityViews: 1, acceptedHours: 2, dailyCap: 5000, cappedDays: ["2026-09-22"],
+  places: { rows: [{ country: "US", region: "Wyoming", city: "Casper", pageViews: 4999 }, { country: "?", region: "?", city: "?", pageViews: 1 }], limited: false },
   breakdowns: {
     cities: { rows: [{ country: "US", region: "Wyoming", city: "Casper", pageViews: 4999 }, { country: "?", region: "?", city: "?", pageViews: 1 }], limited: true },
     regions: { rows: [{ country: "US", region: "Wyoming", pageViews: 4999 }, { country: "?", region: "?", pageViews: 1 }], limited: false },
@@ -21,7 +23,9 @@ async function intercept(page: Page, locations: unknown = location, provider: un
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
     if (url.hostname !== "127.0.0.1") return route.abort();
-    if (url.pathname === "/api/admin/analytics/locations/") return route.fulfill({ status, json: locations });
+    if (url.pathname === "/api/admin/analytics/locations/") return route.fulfill({ status,
+      json: locations && typeof locations === "object" && "period" in locations
+        ? { ...locations, period: url.searchParams.get("period") } : locations });
     if (url.pathname === "/api/admin/analytics/") return route.fulfill({ json: provider });
     return route.continue();
   });
@@ -36,6 +40,7 @@ test("product clicks rank by count, follow the main date range, clear on hide an
       from: window.from, to: window.to, period, collectionEnabled: true,
       rows: ["doxiedrop","routewage","connectionloop","bai"].map((product, i) => ({
         product, clicks: period === "30d" ? 0 : [2, 6, 0, 2][i], capped: false,
+        trend: period === "30d" || i === 2 ? [] : [{ time: window.from, clicks: [2, 6, 0, 2][i] }],
       })),
     }});
   });
@@ -57,6 +62,66 @@ test("product clicks rank by count, follow the main date range, clear on hide an
   await expect(panel.getByText(/No clicks recorded/)).toBeVisible();
   await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
   await expect(panel).toHaveCount(0);
+});
+
+test("filters combine within their sources, update totals, reset dependent cities and export the selection", async ({ page }) => {
+  const rows = [
+    { country: "US", region: "Wyoming", city: "Casper", pageViews: 5 },
+    { country: "US", region: "Wyoming", city: "Cheyenne", pageViews: 3 },
+    { country: "CA", region: "Ontario", city: "Toronto", pageViews: 2 },
+  ];
+  await intercept(page, { ...location, pageViews: 10, cityCount: 3, countryCount: 2, unknownCityViews: 0,
+    places: { rows, limited: false }, cappedDays: [], breakdowns: {
+      cities: {rows, limited:false}, regions: {rows:[], limited:false}, countries: {rows:[], limited:false},
+    },
+  }, { ...rum, pageViews: 140, visits: 120, trend: [25, 18, 29, 14, 32, 15, 7].map((pageViews, i) => ({
+    time: new Date(Date.parse(window.from) + i * 86400000).toISOString(), pageViews, visits: pageViews - [1, 3, 5, 2, 4, 3, 2][i],
+  })), technology: { limited: false, rows: [
+    { device: "mobile", os: "iOS", browser: "Safari", pageViews: 70, visits: 60 },
+    { device: "mobile", os: "Android", browser: "Chrome", pageViews: 20, visits: 15 },
+    { device: "desktop", os: "Windows", browser: "Chrome", pageViews: 50, visits: 45 },
+  ]}});
+  await page.route("**/api/admin/analytics/products/**", route => route.fulfill({json: {
+    from: window.from, to: window.to, period: "7d", collectionEnabled: true,
+    rows: ["doxiedrop","routewage","connectionloop","bai"].map((product, i) => ({
+      product, clicks: 4 + i * 3, capped: false, trend: [{ time: window.from, clicks: 4 + i * 3 }],
+    })),
+  }}));
+  await page.setViewportSize({width: 1360, height: 980});
+  await page.goto("/admin/analytics/");
+  const tech = page.getByRole("region", {name:"Devices & software"});
+  const geo = page.getByRole("region", {name:"Approximate cities and regions"});
+  await expect(tech.getByText(/140 page views/)).toBeVisible();
+  await expect(geo.getByLabel("City", {exact:true})).toBeVisible();
+  await page.screenshot({path:"test-results/overview.png"});
+  await page.getByRole("button", {name:/Sep 16 UTC/}).click();
+  await expect(page.getByText("Sep 16 UTC · 25 views · 24 visits", {exact:true})).toBeVisible();
+  await tech.getByLabel("Device",{exact:true}).selectOption("mobile");
+  await expect(tech.getByText(/90 page views/)).toBeVisible();
+  await tech.getByLabel("Operating system",{exact:true}).selectOption("Android");
+  await expect(tech.getByText(/20 page views · 15 visits/)).toBeVisible();
+  await tech.getByLabel("Browser",{exact:true}).selectOption("Safari");
+  await expect(tech.getByText(/No reported traffic matches/)).toBeVisible();
+  await tech.getByText("Reset filters").click();
+  await geo.getByLabel("State or region").selectOption("Wyoming");
+  await expect(geo.getByText(/8 of 10 accepted/)).toBeVisible();
+  const city = geo.getByLabel("City",{exact:true});
+  await city.selectOption("Cheyenne");
+  await expect(geo.getByText(/3 of 10 accepted/)).toBeVisible();
+  const download = page.waitForEvent("download");
+  await geo.getByRole("button", {name:"Download locations CSV"}).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain('"Cheyenne","3"');
+  expect(csv).not.toMatch(/Toronto|Casper/);
+  await geo.getByLabel("Country",{exact:true}).selectOption("Canada");
+  await expect(city).toHaveValue("");
+  await expect(geo.getByText(/2 of 10 accepted/)).toBeVisible();
+  await expect(tech.getByText(/140 page views/)).toBeVisible();
+  await geo.getByText("Reset filters").click();
+  await expect(geo.getByText(/All locations ·/)).toBeVisible();
+  await page.setViewportSize({width: 375, height: 860});
+  await page.evaluate(() => scrollTo(0,0));
+  await page.screenshot({path:"test-results/overview-phone.png"});
 });
 
 test("locations are responsive, explicitly approximate, unknown-aware and honest about caps and launch coverage", async ({ page }) => {
@@ -130,8 +195,8 @@ test("disabled, unconfigured, auth, rate-limit and malformed reports do not show
 
 test("empty and collection-off coverage copy is distinct from service failure", async ({ page }) => {
   await intercept(page, {
-    ...location, status: "empty", pageViews: 0, acceptedHours: 0, collectionStart: null,
-    collectionEnabled: false, cappedDays: [], breakdowns: {
+    ...location, status: "empty", pageViews: 0, cityCount: 0, countryCount: 0, unknownCityViews: 0, acceptedHours: 0, collectionStart: null,
+    collectionEnabled: false, cappedDays: [], places: { rows: [], limited: false }, breakdowns: {
       cities: { rows: [], limited: false }, regions: { rows: [], limited: false }, countries: { rows: [], limited: false },
     },
   });

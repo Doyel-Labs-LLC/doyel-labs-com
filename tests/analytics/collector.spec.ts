@@ -232,7 +232,7 @@ test("product links count once across placements and never send the URL, referre
     if (method === "key") await link.press("Enter");
     else await link.click({button: method === "middle" ? "middle" : "left"});
     const opened = await popup;
-    await opened.waitForLoadState();
+    // The background tab can remain suspended in headless Chromium. Only the opener sends the event.
     await opened.close();
     if (locationAnalyticsEnabled) await expect.poll(() => clicks.at(-1)?.body).toBe(JSON.stringify({ product: key }));
   }

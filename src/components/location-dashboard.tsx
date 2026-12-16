@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyticsPreset } from "@/lib/analytics-contract";
 import { isLocationReport, type LocationReport, type LocationRow } from "@/lib/location-contract";
 
+import { ExportCsv, Facets, groupViews, number, percent, RankedTable } from "./report-tools";
+
 type State = { kind: "loading" | "paused" } | { kind: "error"; message: string } | { kind: "report"; report: LocationReport };
 const failures: Record<string, string> = {
   disabled: "Location reads are disabled. Collection is configured separately.",
@@ -12,8 +14,6 @@ const failures: Record<string, string> = {
   forbidden: "Location counts are restricted to the approved owner and production domain.",
   rate_limited: "Location refresh limit reached. Wait a minute and try again.",
 };
-const control = "min-h-11 rounded-md border border-line2 bg-surface px-4 py-2 text-base text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60";
-const number = new Intl.NumberFormat("en-US");
 const countries = new Intl.DisplayNames(["en"], { type: "region" });
 const timestamp = (value: string) => new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC", month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit",
@@ -27,8 +27,8 @@ function label(row: LocationRow) {
   ].filter(Boolean).join(", ");
 }
 
-export function LocationDashboard() {
-  const [preset, setPreset] = useState<AnalyticsPreset>("7d");
+export function LocationDashboard({ initialPeriod }: { initialPeriod: AnalyticsPreset }) {
+  const [preset, setPreset] = useState<AnalyticsPreset>(initialPeriod);
   const [state, setState] = useState<State>({ kind: "loading" });
   const [cooldown, setCooldown] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -50,7 +50,7 @@ export function LocationDashboard() {
       if (!response.headers.get("Content-Type")?.includes("application/json")) throw new Error("Invalid response");
       const body: unknown = await response.json();
       if (active.current !== controller) return;
-      if (response.ok && isLocationReport(body)) setState({ kind: "report", report: body });
+      if (response.ok && isLocationReport(body) && body.period === preset) setState({ kind: "report", report: body });
       else {
         const code = body && typeof body === "object" && "status" in body && typeof body.status === "string" ? body.status : "";
         setState({ kind: "error", message: Object.hasOwn(failures, code) ? failures[code] : "Location counts are unavailable. No counts were loaded." });
@@ -81,54 +81,94 @@ export function LocationDashboard() {
   }, [load]);
   const report = state.kind === "report" ? state.report : null;
   return (
-    <section aria-labelledby="locations-title" className="mt-10 border-t border-line pt-8">
-      <h2 id="locations-title" className="text-2xl font-semibold">Approximate cities and regions</h2>
-      <p className="mt-3 max-w-prose text-mute">First-party accepted pageviews, not unique visitors. This independent source does not match Cloudflare Web Analytics visits or sampled estimates. VPNs and mobile networks can mislocate activity; unknown locations are included.</p>
-      <div className="my-6 flex flex-wrap items-end gap-3">
-        <div>
-          <label htmlFor="locations-period" className="mb-2 block text-sm text-mute">Locations date range (UTC)</label>
-          <select id="locations-period" className={control} value={preset} disabled={state.kind === "loading"}
-            onChange={(event) => setPreset(event.target.value as AnalyticsPreset)}>
-            <option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
-          </select>
+    <section id="locations" aria-labelledby="locations-title" className="chapter">
+      <div className="spread">
+        <h2 id="locations-title" className="font-display">Approximate cities and regions</h2>
+        <div className="controls">
+          <div><label htmlFor="locations-period">Locations date range (UTC)</label>
+            <select id="locations-period" value={preset} disabled={state.kind === "loading"}
+              onChange={(event) => setPreset(event.target.value as AnalyticsPreset)}>
+              <option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option>
+            </select>
+          </div>
+          <button className="action" disabled={state.kind === "loading" || cooldown} onClick={() => void load()}>Refresh locations</button>
         </div>
-        <button className={control} disabled={state.kind === "loading" || cooldown} onClick={() => void load()}>Refresh locations</button>
       </div>
-      <div aria-live="polite" aria-atomic="true" className="mb-5 text-mute">
+      <p className="note">First-party accepted pageviews, not unique visitors. This independent source can differ from Cloudflare estimates. VPNs and mobile networks can shift locations.</p>
+      <div aria-live="polite">
         {state.kind === "loading" && <p>Loading location counts...</p>}
         {state.kind === "paused" && <p>Location counts cleared while this tab was away. Refresh to load again.</p>}
         {state.kind === "error" && <p>{state.message}</p>}
       </div>
       {report && <>
-        <p className="text-sm text-mute">{timestamp(report.from)} to {timestamp(report.to)} UTC. Current hour is partial.</p>
-        <div className="my-5 rounded-lg border border-line2 bg-surface p-6">
-          <h3 className="text-base text-mute">Accepted location pageviews</h3>
-          <p className="mt-2 text-4xl font-semibold tabular-nums">{number.format(report.pageViews)}</p>
-        </div>
-        <div className="mb-6 max-w-prose space-y-3 text-sm text-mute">
-          <p>{report.collectionStart ? `First accepted data: ${timestamp(report.collectionStart)} UTC.` : "Collection has not received any data yet."} New data only; no historical backfill. {report.acceptedHours} hours with accepted data in this range; other hours are not proof of no visits.</p>
-          {!report.collectionEnabled && <p>Collection is currently switched off. Previously retained counts may still appear.</p>}
-          {report.status === "empty" && <p>No accepted location pageviews in this range. Disabled or blocked delivery can cause missing data.</p>}
-          <p>Coverage is incomplete: blocked beacons, privacy signals, outages, and disabled periods can omit activity. Collection is capped at 5,000 accepted pageviews per UTC day.</p>
-          {report.cappedDays.length > 0 && <p className="font-medium text-ink">Daily cap reached: {report.cappedDays.join(", ")}. These dates may have partial counts; excluded pageviews are not estimated.</p>}
-          <p>Hourly aggregates retained for about 31 days with hourly cleanup. Bucket boundaries or delayed cleanup can extend this slightly. Provider backups may retain deleted aggregates up to 30 additional days.</p>
-        </div>
-        {report.status === "ready" && <div className="grid gap-5 lg:grid-cols-3">
-          {(["cities", "regions", "countries"] as const).map((key) => (
-            <section key={key} className="min-w-0 rounded-lg border border-line2 bg-surface p-5">
-              <h3 className="mb-3 text-xl font-medium">Top {key}</h3>
-              <table className="w-full table-fixed text-left">
-                <caption className="sr-only">Approximate {key} by accepted location pageviews</caption>
-                <thead><tr className="border-b border-line2 text-sm text-mute"><th scope="col" className="w-3/4 py-3 font-normal">Location</th><th scope="col" className="text-right font-normal">Views</th></tr></thead>
-                <tbody>{report.breakdowns[key].rows.map((row) => <tr key={JSON.stringify([row.country, row.region, row.city])} className="border-b border-line">
-                  <th scope="row" className="break-words py-3 pr-3 font-normal">{label(row)}</th><td className="text-right tabular-nums">{number.format(row.pageViews)}</td>
-                </tr>)}</tbody>
-              </table>
-              {report.breakdowns[key].limited && <p className="mt-3 text-sm text-mute">Top 20 only; remaining locations are omitted from this table, not from the total.</p>}
-            </section>
-          ))}
-        </div>}
+        <p className="note">{timestamp(report.from)} to {timestamp(report.to)} UTC. Current hour is partial.</p>
+        {!report.collectionEnabled && <p>Collection is currently switched off. Previously retained counts may still appear.</p>}
+        {report.status === "empty" && <p>No accepted location pageviews in this range. Disabled or blocked delivery can cause missing data.</p>}
+        {report.cappedDays.length > 0 && <p className="selection">Daily cap reached: {report.cappedDays.join(", ")}. Counts may be partial.</p>}
+        <Geography report={report} />
+        <p className="note mt-4">{report.collectionStart ? `First accepted data: ${timestamp(report.collectionStart)} UTC.` : "Collection has not received any data yet."} New data only, no historical backfill. {report.acceptedHours} hours with data across all locations in this range.</p>
+        <details><summary>Location coverage and retention</summary>
+          <p className="note">Privacy preferences, outages and blocked beacons can reduce coverage. The daily cap is 5,000 page views UTC. Unknown locations count toward totals. Known city counts distinguish places with the same name in different regions.</p>
+          <p className="note">Hourly aggregates are kept for about 31 days with hourly cleanup. Delayed cleanup can extend this period. Provider backups may retain deleted aggregates up to 30 additional days.</p>
+        </details>
       </>}
     </section>
   );
+}
+
+const levels = ["cities", "regions", "countries"] as const;
+function Geography({ report }: { report: LocationReport }) {
+  const [country, setCountry] = useState("");
+  const [region, setRegion] = useState("");
+  const [city, setCity] = useState("");
+  const places = report.places.rows.map(row => ({
+    country: label({ country: row.country, pageViews: row.pageViews }),
+    region: row.region === "?" ? "Unknown region" : row.region!,
+    city: row.city === "?" ? "Unknown city" : row.city!,
+    row,
+  }));
+  const inCountry = places.filter(p => !country || country === p.country);
+  const inRegion = inCountry.filter(p => !region || region === p.region);
+  const matches = inRegion.filter(p => !city || city === p.city);
+  const filtered = !!(country || region || city);
+  const views = filtered ? matches.reduce((sum, p) => sum + p.row.pageViews, 0) : report.pageViews;
+  const unknown = filtered ? matches.reduce((sum, p) => sum + (p.row.city === "?" ? p.row.pageViews : 0), 0) : report.unknownCityViews;
+  const cities = filtered ? matches.filter(p => p.row.city !== "?").length : report.cityCount;
+  const countries = filtered ? new Set(matches.map(p => p.row.country).filter(c => c !== "?")).size : report.countryCount;
+  function changeRegion(value: string) { setRegion(value); setCity(""); }
+  function changeCountry(value: string) { setCountry(value); changeRegion(""); }
+  return <>
+    {places.length > 0 && <>
+      <Facets filters={[
+        { title: "Country", value: country, options: places.map(p => p.country), change: changeCountry },
+        { title: "State or region", value: region, options: inCountry.map(p => p.region), change: changeRegion },
+        { title: "City", value: city, options: inRegion.map(p => p.city), change: setCity },
+      ]} reset={() => changeCountry("")} />
+      <div className="spread">
+        <p className="selection" aria-live="polite">{filtered
+          ? `${number.format(views)} of ${number.format(report.pageViews)} accepted page views · ${percent(views, report.pageViews)}`
+          : "All locations"} · Shares below use the selected views.</p>
+        <ExportCsv name="locations" range={report} data={() => [
+          ["Country", "State or region", "City", "Accepted page views", "Limited", "Capped days"],
+          ...matches.map(p => [p.country, p.region, p.city, p.row.pageViews, report.places.limited, report.cappedDays.join(", ")]),
+        ]} />
+      </div>
+    </>}
+    {report.places.limited && <p>Filters and CSV cover the top 1,000 places only. Unfiltered totals cover all locations.</p>}
+    <div className="metrics">
+      {[["Accepted location pageviews", number.format(views)], ["Known cities", number.format(cities)],
+        ["Known countries", number.format(countries)], ["Views with a city", percent(views - unknown, views)]].map(([title, value]) =>
+          <section key={title}><h3>{title}</h3><strong>{value}</strong></section>)}
+    </div>
+    {report.status === "ready" && <div className="three">
+      {levels.map(key => {
+        const table = report.breakdowns[key];
+        const rows = filtered ? groupViews(matches.map(({row}) => ({
+          label: label({ ...row, city: key === "cities" ? row.city : undefined, region: key === "countries" ? undefined : row.region }),
+          pageViews: row.pageViews,
+        }))) : table.rows.map(row => ({ label: label(row), pageViews: row.pageViews }));
+        return <RankedTable key={key} title={"Top " + key} total={views} limited={filtered ? rows.length > 20 : table.limited} rows={rows.slice(0,20)} />;
+      })}
+    </div>}
+  </>;
 }

@@ -74,14 +74,17 @@ export async function loadLocationReport(env: LocationEnv, preset: AnalyticsPres
   const scope = "bucket_hour >= ? AND bucket_hour <= ?";
   const dimensions = ["country, region, city", "country, region", "country"];
   const results = await db.batch<Record<string, unknown>>([
-    db.prepare(`SELECT COALESCE(SUM(page_views), 0) AS pageViews, COUNT(DISTINCT bucket_hour) AS acceptedHours
+    db.prepare(`SELECT COALESCE(SUM(page_views), 0) AS pageViews, COUNT(DISTINCT bucket_hour) AS acceptedHours,
+      COUNT(DISTINCT CASE WHEN city <> '?' THEN json_array(country, region, city) END) AS cityCount,
+      COUNT(DISTINCT NULLIF(country, '?')) AS countryCount,
+      COALESCE(SUM(CASE WHEN city = '?' THEN page_views ELSE 0 END), 0) AS unknownCityViews
       FROM location_hourly WHERE ${scope}`).bind(from, through),
     db.prepare("SELECT first_hour FROM location_metadata WHERE singleton = 1"),
     db.prepare("SELECT day_start FROM location_daily_budget WHERE day_start >= ? AND day_start <= ? AND accepted = 5000 ORDER BY day_start")
       .bind(from - from % 86400, through - through % 86400),
     ...dimensions.map((columns) => db.prepare(`
       SELECT ${columns}, SUM(page_views) AS pageViews FROM location_hourly
-      WHERE ${scope} GROUP BY ${columns} ORDER BY pageViews DESC, ${columns} LIMIT 21
+      WHERE ${scope} GROUP BY ${columns} ORDER BY pageViews DESC, ${columns} LIMIT ${columns === dimensions[0] ? 1001 : 21}
     `).bind(from, through)),
   ]);
   if (results.some((result) => !result.success)) throw new AnalyticsError("unavailable", 503, "Location analytics is unavailable.");
@@ -96,8 +99,12 @@ export async function loadLocationReport(env: LocationEnv, preset: AnalyticsPres
     collectionEnabled: env.LOCATION_ANALYTICS_ENABLED === "true",
     pageViews: totals?.pageViews,
     acceptedHours: totals?.acceptedHours,
+    cityCount: totals?.cityCount,
+    countryCount: totals?.countryCount,
+    unknownCityViews: totals?.unknownCityViews,
     dailyCap: 5000,
     cappedDays: results[2].results.map((row) => typeof row.day_start === "number" ? iso(row.day_start).slice(0, 10) : null),
+    places: { rows: results[3].results.slice(0, 1000), limited: results[3].results.length > 1000 },
     breakdowns: Object.fromEntries(["cities", "regions", "countries"].map((key, index) => [
       key, { rows: results[index + 3].results.slice(0, 20), limited: results[index + 3].results.length > 20 },
     ])),

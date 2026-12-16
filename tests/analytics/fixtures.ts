@@ -59,6 +59,7 @@ export function groupFixture(dimensions: Record<string, string> = {}, count = 12
 export function reportFixture() {
   return { viewer: { accounts: [{
     overview: [groupFixture()],
+    technology: [groupFixture({ deviceType: "mobile", userAgentOS: "iOS", userAgentBrowser: "Safari" })],
     trend: [groupFixture({ date: "2026-09-22", datetimeHour: "2026-09-22T12:00:00Z" })],
     paths: [groupFixture({ requestPath: "/websites/?email=hidden@example.test#private" })],
     referrers: [groupFixture({ refererHost: "example.com/path?secret=hidden" })],

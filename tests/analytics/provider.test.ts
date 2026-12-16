@@ -66,13 +66,15 @@ test("narrow schema gate verifies metrics, arguments, filters, dimensions and so
   assert.throws(() => verifySchema(missingHost), { code: "schema_unavailable" });
 });
 
-test("fixed query uses only RUM, pinned account/site/hostname on all eight groups, bounded limits", () => {
+test("fixed query uses only RUM, pinned account/site/hostname on all nine groups, bounded limits", () => {
   const query = dataQuery("b".repeat(32), "c".repeat(32), window);
-  assert.equal((query.match(/rumPageloadEventsAdaptiveGroups\(/g) ?? []).length, 8);
-  assert.equal((query.match(/siteTag:/g) ?? []).length, 8);
-  assert.equal((query.match(/requestHost: "doyel-labs.com"/g) ?? []).length, 8);
+  assert.equal((query.match(/rumPageloadEventsAdaptiveGroups\(/g) ?? []).length, 9);
+  assert.equal((query.match(/siteTag:/g) ?? []).length, 9);
+  assert.equal((query.match(/requestHost: "doyel-labs.com"/g) ?? []).length, 9);
   assert.doesNotMatch(query, /httpRequests|firewall|refererPath|userAgent\b|requestIP/);
   assert.match(query, /limit: 32/);
+  assert.match(query, /technology: rumPageloadEventsAdaptiveGroups\(limit: 200/);
+  assert.match(query, /dimensions { deviceType userAgentOS userAgentBrowser }/);
   assert.match(query, /limit: 21/);
 });
 
@@ -84,6 +86,7 @@ test("adapter keeps scaled counts, sampling, bounded normalized aggregate result
   assert.equal(report.visits, 5);
   assert.equal(report.sampled, true);
   assert.equal(report.maxSampleInterval, 10);
+  assert.deepEqual(report.technology.rows, [{device:"mobile", os:"iOS", browser:"Safari", visits:5, pageViews:12}]);
   assert.deepEqual(report.breakdowns.paths.rows, [{ label: "/websites/", pageViews: 12 }]);
   assert.equal(report.breakdowns.referrers.rows[0].label, "example.com");
   assert.doesNotMatch(JSON.stringify(report), /hidden|secret|@/);

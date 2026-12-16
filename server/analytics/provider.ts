@@ -169,6 +169,7 @@ export function dataQuery(account: string, site: string, window: ReturnType<type
   return `query OwnerAnalytics { viewer { accounts(filter: { accountTag: ${JSON.stringify(account)} }) {
     ${group("overview", undefined, "count_DESC", 1)}
     ${group("trend", time, `${time}_ASC`, 32)}
+    ${group("technology", "deviceType userAgentOS userAgentBrowser", "count_DESC", 200)}
     ${keys.map((key) => group(key, dimensionFields[key])).join("\n")}
   } } }`;
 }
@@ -246,6 +247,17 @@ export function adaptReport(data: unknown, window: ReturnType<typeof dateWindow>
     return { time, pageViews: row.pageViews, visits: row.visits };
   });
   if (new Set(trend.map((row) => row.time)).size !== trend.length) throw new AnalyticsError("unavailable", 503, "Analytics trend data is invalid.");
+  const groups = rows("technology", 200);
+  const technology = new Map<string, AnalyticsReport["technology"]["rows"][number]>();
+  for (const { dimensions, pageViews, visits } of groups) {
+    const device = label("devices", dimensions.deviceType);
+    const os = label("operatingSystems", dimensions.userAgentOS);
+    const browser = label("browsers", dimensions.userAgentBrowser);
+    const key = JSON.stringify([device, os, browser]);
+    const old = technology.get(key);
+    technology.set(key, { device, os, browser,
+      pageViews: metric((old?.pageViews ?? 0) + pageViews), visits: metric((old?.visits ?? 0) + visits) });
+  }
   const breakdowns = {} as AnalyticsReport["breakdowns"];
   let breakdownCount = 0;
   for (const key of keys) {
@@ -262,11 +274,12 @@ export function adaptReport(data: unknown, window: ReturnType<typeof dateWindow>
       limited: source.length === MAX_ROWS || normalized.length > 10,
     };
   }
-  if ((!overview.length && (trend.length || breakdownCount)) || (overview[0]?.pageViews > 0 && (!trend.length || keys.some((key) => !breakdowns[key].rows.length)))) {
+  if ((!overview.length && (trend.length || breakdownCount || groups.length)) || (overview[0]?.pageViews > 0 && (!trend.length || keys.some((key) => !breakdowns[key].rows.length)))) {
     throw new AnalyticsError("unavailable", 503, "The analytics provider returned incomplete data.");
   }
   return {
     status: !overview.length || overview[0].pageViews === 0 ? "empty" : "ready",
+    technology: { rows: [...technology.values()], limited: groups.length === 200 },
     ...window, updatedAt, pageViews: overview[0]?.pageViews ?? 0, visits: overview[0]?.visits ?? 0,
     sampled: maxSampleInterval !== null && maxSampleInterval > 1, maxSampleInterval,
     trend: trend.sort((a, b) => a.time.localeCompare(b.time)), breakdowns,
