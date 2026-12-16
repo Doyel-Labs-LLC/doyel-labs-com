@@ -134,28 +134,34 @@
 .reports .replay-list button[aria-pressed=true] { background: var(--ink); color: #fffaf2; }
 .reports .replay-list button[aria-pressed=true] b { color: #ffca78; }
 .reports .replay-player { align-self:start; }
-.reports .replay-stage {
-  position: relative; overflow: hidden; height: clamp(300px,40vw,460px); border-radius: 14px;
-  background: radial-gradient(#ffffff20 1px, transparent 1px) 0 0 / 14px 14px, #11292e;
+.reports .replay-stage, .reports .replay-heat {
+  position: relative; overflow: hidden; border-radius: 12px; margin-inline: auto; width:100%;
+  background: #f3ebdd; outline:1px solid var(--rule);
 }
-.reports .replay-sheet { position:absolute; width:100%; left:0; }
-.reports .narrow .replay-sheet { border-inline: 1px solid #fbf6ec50; }
-.reports .replay-zone {
-  display: grid; place-items:center; text-align:center; position:absolute; padding: 3px;
-  border-radius: 10px; background:#1d4247; border:1px solid #86babb55;
-  font-size:clamp(11px,1.3vw,16px); font-weight:600; color:#f9f3e7; overflow:hidden;
+.reports .replay-player img { display:block; width:100%; height:auto; user-select:none; }
+.reports .replay-sheet { position:absolute; inset:0 auto auto 0; will-change:transform; }
+.reports .replay-masthead { position:absolute; inset:0 0 auto; overflow:hidden; }
+.reports .replay-pointer { position:absolute; pointer-events:none; }
+.reports .replay-pointer svg { position:absolute; left:-2px; top:-2px; filter:drop-shadow(0 2px 3px #0009); }
+.reports .replay-pointer::before {
+  content:""; position:absolute; width:32px; height:32px; transform:translate(-50%,-50%);
+  background:#fbb33966; border:1px solid #e39021aa; border-radius:50%;
 }
-.reports .replay-pointer, .reports .heat-point {
-  position:absolute; width:15px; height:15px; border-radius:50%; background:#ffc266; border:2px solid #fff3db;
-  transform:translate(-50%,-50%); box-shadow:0 0 0 5px #f2b45544;
+.reports .replay-pointer.tap::before {
+  background:#ffb22caa; border:2px solid #fff; box-shadow:0 0 0 6px #d76716aa,0 0 0 14px #ffb22c66;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .reports .running .replay-pointer { transition: left 120ms linear, top 120ms linear; }
-  .reports .running .replay-sheet { transition: top 120ms linear; }
+  .reports .replay-pointer.tap::before { animation: replay-click 350ms ease-out; }
+  @keyframes replay-click { from { transform:translate(-50%,-50%) scale(.45); } }
 }
-.reports .replay-pointer.tap { box-shadow:0 0 0 9px #f2b45575,0 0 0 17px #f2b45544; }
-.reports .heat-point { width:58px; height:58px; border:0; box-shadow:none; background:radial-gradient(#fff0af 5%, #ff9534 24%, #fc694155 48%,transparent 72%); }
-.reports .heat-empty { position:absolute; left:10%; right:10%; top:45%; text-align:center; background:#fbf6ec; padding:12px; border-radius:8px; }
+.reports .replay-heat { overflow-y:auto; max-height: min(72vh,720px); background:var(--ink); }
+.reports .heat-sheet { margin:auto; position:relative; overflow:hidden; }
+.reports .heat-sheet img { filter:brightness(.76) saturate(.72); }
+.reports .heat-point {
+  position:absolute; width:clamp(36px,9%,78px); aspect-ratio:1; transform:translate(-50%,-50%);
+  background:radial-gradient(#fffbd1 4%, #ffb125 17%, #ff5925aa 36%, #f3343533 55%,transparent 72%);
+}
+.reports .heat-empty { position:absolute; left:10%; right:10%; top:60px; text-align:center; background:#fbf6ec; padding:12px; border-radius:8px; }
 .reports .replay-player select { width:auto; }
 .reports .replay-player input { display:block; width:100%; accent-color:var(--accent); height:42px; cursor:pointer; }
 .reports .replay-events { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; max-height:130px; overflow:auto; padding:5px; }

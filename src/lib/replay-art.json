@@ -1,0 +1,237 @@
+{
+  "home": [
+    {
+      "file": "home-375-b512ce4896.webp",
+      "width": 375,
+      "height": 6427,
+      "header": 73,
+      "boxes": [
+        ["hero", 64, 11, 872, 82],
+        ["story", 64, 540, 872, 137],
+        ["services", 64, 692, 872, 152],
+        ["updates", 64, 421, 872, 104],
+        ["footer", 0, 860, 1000, 141],
+        ["doxiedrop", 64, 118, 872, 64],
+        ["routewage", 64, 190, 872, 69],
+        ["connectionloop", 64, 266, 872, 64],
+        ["bai", 64, 338, 872, 69]
+      ]
+    },
+    {
+      "file": "home-430-6345b86ff2.webp",
+      "width": 430,
+      "height": 6292,
+      "header": 73,
+      "boxes": [
+        ["hero", 56, 12, 888, 86],
+        ["story", 56, 562, 888, 130],
+        ["services", 56, 707, 888, 134],
+        ["updates", 56, 440, 888, 106],
+        ["footer", 0, 857, 1000, 144],
+        ["doxiedrop", 56, 118, 888, 71],
+        ["routewage", 56, 197, 888, 71],
+        ["connectionloop", 56, 275, 888, 71],
+        ["bai", 56, 354, 888, 71]
+      ]
+    },
+    {
+      "file": "home-768-186721b8e8.webp",
+      "width": 768,
+      "height": 4891,
+      "header": 73,
+      "boxes": [
+        ["hero", 52, 15, 896, 100],
+        ["story", 52, 520, 896, 126],
+        ["services", 52, 675, 896, 152],
+        ["updates", 52, 368, 896, 122],
+        ["footer", 0, 854, 1000, 146],
+        ["doxiedrop", 52, 146, 424, 90],
+        ["routewage", 523, 146, 424, 90],
+        ["connectionloop", 52, 249, 424, 90],
+        ["bai", 523, 249, 424, 90]
+      ]
+    },
+    {
+      "file": "home-1024-79e61f63b9.webp",
+      "width": 1024,
+      "height": 4330,
+      "header": 73,
+      "boxes": [
+        ["hero", 39, 17, 922, 121],
+        ["story", 39, 597, 922, 111],
+        ["services", 39, 742, 922, 116],
+        ["updates", 39, 452, 922, 112],
+        ["footer", 0, 887, 1000, 113],
+        ["doxiedrop", 39, 174, 443, 115],
+        ["routewage", 518, 174, 443, 115],
+        ["connectionloop", 39, 304, 443, 115],
+        ["bai", 518, 304, 443, 115]
+      ]
+    },
+    {
+      "file": "home-1280-50bed80fd2.webp",
+      "width": 1280,
+      "height": 4442,
+      "header": 73,
+      "boxes": [
+        ["hero", 63, 16, 875, 132],
+        ["story", 63, 614, 875, 102],
+        ["services", 63, 748, 875, 113],
+        ["updates", 63, 469, 875, 113],
+        ["footer", 0, 890, 1000, 110],
+        ["doxiedrop", 63, 184, 423, 119],
+        ["routewage", 514, 184, 423, 119],
+        ["connectionloop", 63, 317, 423, 119],
+        ["bai", 514, 317, 423, 119]
+      ]
+    },
+    {
+      "file": "home-1440-df87370ba3.webp",
+      "width": 1440,
+      "height": 4503,
+      "header": 73,
+      "boxes": [
+        ["hero", 111, 16, 778, 140],
+        ["story", 111, 616, 778, 101],
+        ["services", 111, 748, 778, 115],
+        ["updates", 111, 472, 778, 112],
+        ["footer", 0, 892, 1000, 108],
+        ["doxiedrop", 111, 191, 376, 118],
+        ["routewage", 513, 191, 376, 118],
+        ["connectionloop", 111, 322, 376, 118],
+        ["bai", 513, 322, 376, 118]
+      ]
+    },
+    {
+      "file": "home-1920-9bdec94a62.webp",
+      "width": 1920,
+      "height": 4522,
+      "header": 73,
+      "boxes": [
+        ["hero", 208, 16, 583, 144],
+        ["story", 208, 617, 583, 100],
+        ["services", 208, 749, 583, 115],
+        ["updates", 208, 474, 583, 111],
+        ["footer", 0, 892, 1000, 108],
+        ["doxiedrop", 208, 194, 282, 117],
+        ["routewage", 509, 194, 282, 117],
+        ["connectionloop", 208, 325, 282, 117],
+        ["bai", 509, 325, 282, 117]
+      ]
+    }
+  ],
+  "work": [
+    {
+      "file": "work-375-60f105923f.webp",
+      "width": 375,
+      "height": 9765,
+      "header": 73,
+      "boxes": [
+        ["hero", 64, 18, 872, 71],
+        ["payroll", 64, 431, 872, 145],
+        ["steadfast", 64, 98, 872, 121],
+        ["footer", 0, 908, 1000, 92],
+        ["doxiedrop", 64, 597, 872, 42],
+        ["routewage", 64, 644, 872, 45],
+        ["connectionloop", 64, 694, 872, 42],
+        ["bai", 64, 741, 872, 45]
+      ]
+    },
+    {
+      "file": "work-430-4ee10ae3c2.webp",
+      "width": 430,
+      "height": 9385,
+      "header": 73,
+      "boxes": [
+        ["hero", 56, 19, 888, 74],
+        ["payroll", 56, 413, 888, 134],
+        ["steadfast", 56, 103, 888, 124],
+        ["footer", 0, 904, 1000, 96],
+        ["doxiedrop", 56, 569, 888, 48],
+        ["routewage", 56, 622, 888, 48],
+        ["connectionloop", 56, 675, 888, 48],
+        ["bai", 56, 728, 888, 48]
+      ]
+    },
+    {
+      "file": "work-768-a5c0907f48.webp",
+      "width": 768,
+      "height": 7487,
+      "header": 73,
+      "boxes": [
+        ["hero", 52, 28, 896, 53],
+        ["payroll", 52, 467, 896, 121],
+        ["steadfast", 52, 99, 896, 137],
+        ["footer", 0, 905, 1000, 95],
+        ["doxiedrop", 52, 624, 424, 59],
+        ["routewage", 523, 624, 424, 59],
+        ["connectionloop", 52, 691, 424, 59],
+        ["bai", 523, 691, 424, 59]
+      ]
+    },
+    {
+      "file": "work-1024-5c2b3c7ee0.webp",
+      "width": 1024,
+      "height": 6662,
+      "header": 73,
+      "boxes": [
+        ["hero", 39, 31, 922, 56],
+        ["payroll", 39, 470, 922, 115],
+        ["steadfast", 39, 109, 922, 120],
+        ["footer", 0, 927, 1000, 73],
+        ["doxiedrop", 39, 626, 443, 75],
+        ["routewage", 518, 626, 443, 75],
+        ["connectionloop", 39, 710, 443, 75],
+        ["bai", 518, 710, 443, 75]
+      ]
+    },
+    {
+      "file": "work-1280-11b818abed.webp",
+      "width": 1280,
+      "height": 6644,
+      "header": 73,
+      "boxes": [
+        ["hero", 63, 31, 875, 61],
+        ["payroll", 63, 467, 875, 116],
+        ["steadfast", 63, 113, 875, 111],
+        ["footer", 0, 927, 1000, 73],
+        ["doxiedrop", 63, 623, 423, 80],
+        ["routewage", 514, 623, 423, 80],
+        ["connectionloop", 63, 712, 423, 80],
+        ["bai", 514, 712, 423, 80]
+      ]
+    },
+    {
+      "file": "work-1440-c29c288a8c.webp",
+      "width": 1440,
+      "height": 6644,
+      "header": 73,
+      "boxes": [
+        ["hero", 111, 31, 778, 61],
+        ["payroll", 111, 467, 778, 116],
+        ["steadfast", 111, 113, 778, 111],
+        ["footer", 0, 927, 1000, 73],
+        ["doxiedrop", 111, 623, 376, 80],
+        ["routewage", 513, 623, 376, 80],
+        ["connectionloop", 111, 712, 376, 80],
+        ["bai", 513, 712, 376, 80]
+      ]
+    },
+    {
+      "file": "work-1920-d97ec36bab.webp",
+      "width": 1920,
+      "height": 6644,
+      "header": 73,
+      "boxes": [
+        ["hero", 208, 31, 583, 61],
+        ["payroll", 208, 467, 583, 116],
+        ["steadfast", 208, 113, 583, 111],
+        ["footer", 0, 927, 1000, 73],
+        ["doxiedrop", 208, 623, 282, 80],
+        ["routewage", 509, 623, 282, 80],
+        ["connectionloop", 208, 712, 282, 80],
+        ["bai", 509, 712, 282, 80]
+      ]
+    }
+  ]
+}

@@ -30,3 +30,9 @@ SELECT enabled, hour, admissions FROM replay_gate WHERE singleton = 1;
 - D1 holds the switch, UTC hour and count. Data is isolated by the `replay:v1:` prefix in the existing Cloudflare KV binding. Every write expires after 1,209,600 seconds. The reader independently excludes expired hours. New replays may take time to appear. At most 40 are shown by hour, in arbitrary order within each hour.
 - For authorized requests for early removal, narrow candidates by page and approximate UTC hour. Confirm the specific replay key before removing it in the provider console. Never clear the namespace. It also holds unrelated rate limits. If a replay cannot be distinguished safely, explain the 14-day expiration.
 - Responsive layouts and network geography affect map accuracy. Filters apply to the opt-in sample only. There is no join with the aggregate product or location reports.
+
+## Updating the playback artwork
+
+Playback and heatmaps use the same public Home and Work images. Only the owner dashboard overlays replay data. Images are static site assets, contain no replay data and never execute page scripts. The player chooses the closest layout using section positions and estimates movement between samples. Hover effects, menus, changes to content and exact browser geometry cannot be recovered.
+
+After a layout or public content change, run `npm run build`, then `node --import tsx scripts/render-replays.mjs` with Playwright Chromium installed (or set `REPLAY_BROWSER=chrome` for installed Chrome). This renders only the local public export. Review the new artwork and commit the matching `src/lib/replay-art.json` and hashed files under `public/media/replay/` together. Retire superseded files with the next update. Build again before testing. The browser tests use intercepted synthetic visits, including desktop Home and mobile Work, to compare cursor and heatmap positions.

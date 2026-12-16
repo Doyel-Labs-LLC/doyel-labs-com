@@ -104,8 +104,10 @@ You can decline or ignore it and use the site normally. Your choice is not saved
 for another visit. We honor Do Not Track and Global Privacy Control for replays.
 The separate traffic and product counts described above have their own settings.
 
-**What the owner sees.** We use a simplified page map to understand which
-sections people reach, which links they try and where navigation could improve.
+**What the owner sees.** The owner sees an approximate reconstruction of movement
+and clicks over a reference image we make from our own public website. The
+image comes from our site build. We never take pictures of your screen. Page
+layouts may differ from what you saw.
 We sample pointer positions, clicks or taps, scroll depth, elapsed time, product
 links and the positions of predefined page sections. We combine clicks from shared
 replays into heatmaps. The report includes the page name, hour of receipt,

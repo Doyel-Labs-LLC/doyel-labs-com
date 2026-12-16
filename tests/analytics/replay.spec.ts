@@ -204,3 +204,56 @@ test("private player is on demand, supports search, seeking and heatmaps, clears
   await expect(panel).toHaveCount(0);
   expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length])).toEqual([0,0]);
 });
+
+for (const [slug,width,height] of [["/",1440,940],["/work/",390,844]] as const) {
+  test("reconstructs opted-in product clicks over public artwork at "+width,async ({page})=>{
+    test.skip(!locationAnalyticsEnabled,"Requires opt-in collection");
+    const sent = await site(page);
+    await page.setViewportSize({width,height});
+    await page.emulateMedia({reducedMotion:"reduce"});
+    await page.goto(origin+slug);
+    await page.evaluate(()=>document.fonts.ready);
+    await allow(page);
+    const card = page.locator(".product-entry:has(.prod-shot--doxiedrop)");
+    await card.evaluate(el=>{
+      el.addEventListener("click",e=>e.preventDefault());
+      el.scrollIntoView({block:"center"});
+    });
+    await card.click();
+    await page.getByRole("button",{name:"Stop & send"}).click();
+    await expect.poll(()=>sent.length).toBe(1);
+    const clip = JSON.parse(sent[0].body);
+    expect(isClip(clip)).toBe(true);
+    await page.context().unrouteAll({behavior:"wait"});
+    await page.setViewportSize({width:1366,height:1000});
+    await page.route("**/api/admin/analytics/replays/**",route=>route.fulfill({
+      json:{enabled:true,limited:false,rows:[{...sample,device:width<768?"Mobile":"Desktop",clip}]},
+    }));
+    await page.goto("/admin/analytics/");
+    await page.getByRole("button",{name:"Review replays"}).click();
+    const player = page.getByRole("region",{name:"Replay player"});
+    await player.getByRole("button",{name:/· Doxie Drop/}).click();
+    const sheet = player.locator(".replay-sheet");
+    await expect(sheet).toHaveAttribute("src",new RegExp("^/media/replay/"+clip.page+"-"));
+    await expect.poll(()=>sheet.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(width===1440?1440:375);
+    await expect(player.locator("iframe,form,.replay-zone")).toHaveCount(0);
+    const cursor = player.locator(".replay-pointer.tap svg");
+    await expect(cursor).toBeVisible();
+    const paper = (await sheet.boundingBox())!;
+    const tip = (await cursor.boundingBox())!;
+    const x = (tip.x+2-paper.x)/paper.width;
+    const y = (tip.y+2-paper.y)/paper.height;
+    expect(x).toBeCloseTo(width===1440?.299:.5,1);
+    expect(y).toBeCloseTo(width===1440?.25:.618,2);
+    await player.screenshot({path:"test-results/playback-"+width+".png"});
+    await player.getByRole("button",{name:"Click heatmap"}).click();
+    const heat = player.locator(".heat-point");
+    await expect(heat).toHaveCount(1);
+    await heat.scrollIntoViewIfNeeded();
+    const background = (await player.locator(".heat-sheet img").boundingBox())!;
+    const spot = (await heat.boundingBox())!;
+    expect((spot.x+spot.width/2-background.x)/background.width).toBeCloseTo(x,2);
+    expect((spot.y+spot.height/2-background.y)/background.height).toBeCloseTo(y,2);
+    await player.screenshot({path:"test-results/heat-"+width+".png"});
+  });
+}

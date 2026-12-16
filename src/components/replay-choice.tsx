@@ -5,7 +5,8 @@ import { createPortal } from "react-dom";
 import { analytics, ANALYTICS_ORIGIN } from "@/lib/analytics-config";
 import { locationAnalyticsEnabled } from "@/lib/location-config";
 import { products } from "@/lib/products";
-import { isClip, maxFrames, maxTicks, productKeys, type Box, type Clip, type Frame, type ReplayPage, type Zone } from "@/lib/replays";
+import { sectionSelectors } from "@/lib/replay-sections";
+import { isClip, maxFrames, maxTicks, type Box, type Clip, type Frame, type ReplayPage } from "@/lib/replays";
 
 const sensitive = 'form, input, textarea, select, iframe, [contenteditable], [role="textbox"], [role="dialog"], dialog[open]';
 const blocked = () => navigator.doNotTrack === "1" ||
@@ -18,12 +19,7 @@ function eligible(): ReplayPage | null {
 const clamp = (n: number, max = 1000) => Math.round(Math.min(max, Math.max(0,n)));
 function layout(height: number): Box[] {
   const boxes: Box[] = [];
-  const selectors: [Zone, string][] = [
-    ["hero","main > section:first-of-type"], ["story","main .studio-story"], ["services","#services"],
-    ["updates","#updates"], ["payroll","#payroll"], ["steadfast","#steadfast"], ["footer","footer"],
-  ];
-  for (const key of productKeys) selectors.push([key, ".product-entry:has(.prod-shot--" + key + ")"]);
-  for (const [id, selector] of selectors) {
+  for (const [id, selector] of sectionSelectors) {
     const rect = document.querySelector(selector)?.getBoundingClientRect();
     if (!rect || !rect.width || !rect.height) continue;
     const x = clamp(rect.left / innerWidth * 1000,999);
@@ -161,7 +157,7 @@ export function ReplayChoice() {
     <dialog className="replay-choice" ref={dialog} aria-labelledby="replay-question">
       <h2 className="font-display text-2xl" id="replay-question">Share a page replay?</h2>
       <p>This is optional. For up to five minutes on this page, Doyel Labs can map pointer movement, clicks, product links and scrolling to improve the site.</p>
-      <p>Only the owner can review these maps and click heatmaps. Cloudflare stores the replay with device type, operating system and approximate country and region for up to 14 days. No screen images, page text, typing, form data or audio.</p>
+      <p>Only the owner can review this activity and click heatmaps over a copy of our public page. Cloudflare stores the replay with device type, operating system and approximate country and region for up to 14 days. No screen images, page text, typing, form data or audio.</p>
       <p>It sends when you choose Stop &amp; send, hide or close the tab, resize it substantially or reach five minutes or 360 samples. Choose <strong>Discard</strong> before then to cancel. Opening a contact form discards it. Internal navigation can also discard it.</p>
       <a className="text-accentInk underline" href="/legal/privacy/">Privacy policy</a>
       <div className="mt-5 flex flex-wrap gap-3">

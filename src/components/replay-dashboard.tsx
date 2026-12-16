@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { AnalyticsPreset } from "@/lib/analytics-contract";
 import { isReplayReport, pages, zones, productKeys, type Frame, type Replay, type ReplayReport } from "@/lib/replays";
+import { backdropFor, positionAt, project, timeline, type Backdrop } from "@/lib/replay-view";
 import { Facets } from "./report-tools";
 
 const labels = new Intl.DisplayNames(["en"], {type:"region"});
@@ -47,7 +48,7 @@ export function ReplayDashboard({period}: {period: AnalyticsPreset}) {
           {state === "loading" ? "Opening replays…" : "Review replays"}
         </button>}
     </div>
-    <p className="note">Opt-in visits to Home and Work · Up to 14 days · Owner only. Playback reconstructs movement on a simplified page map. Replays close after ten minutes or when you leave this tab.</p>
+    <p className="note">Opt-in visits to Home and Work · Up to 14 days · Owner only. Playback and heatmaps use a copy of the public page. Positions are approximate. Replays close after ten minutes or when you leave this tab.</p>
     {state === "error" && <p role="alert">Replays are unavailable. Check your sign-in or try again in a minute.</p>}
     {typeof state === "object" && <>
       {!state.enabled && <p className="selection">Replay collection is switched off.</p>}
@@ -98,16 +99,28 @@ function Player({row,cohort}: {row:Replay; cohort:Replay[]}) {
   const [speed,setSpeed] = useState(1);
   const [running,setRunning] = useState(false);
   const [heat,setHeat] = useState(false);
+  const [failed,setFailed] = useState(false);
   const {clip} = row;
+  const layout = useMemo(()=>backdropFor(clip),[clip]);
+  const track = useMemo(()=>timeline(clip,layout),[clip,layout]);
+  const events = useMemo(()=>clicks(row),[row]);
+  const src = "/media/replay/"+layout.file;
+  const aspect = layout.width / (layout.height * clip.view/1000);
+  const end = tick >= clip.duration;
   useEffect(() => {
     if (!running) return;
-    const id = window.setInterval(() => setTick(t => Math.min(clip.duration,t+speed)),100);
-    return () => window.clearInterval(id);
-  },[running, speed, clip.duration]);
-  const end = tick >= clip.duration;
-  useEffect(() => { if (end) setRunning(false); }, [end]);
-  const frame = clip.frames.reduce((last,item) => item[0] <= tick ? item : last, clip.frames[0]);
-  const offset = frame[4] / 1000 * (1000-clip.view);
+    if (end) {setRunning(false); return;}
+    let last = performance.now();
+    const id = window.setInterval(()=>{
+      const now = performance.now();
+      const advance = (now-last)*speed/100;
+      last = now;
+      setTick(t=>Math.min(clip.duration,t+advance));
+    },1000/30);
+    return ()=>window.clearInterval(id);
+  },[running,end,speed,clip.duration]);
+  const {frame,scroll,pointer} = positionAt(track,tick);
+  const tap = frame[1]==="click" && tick-frame[0]<6;
   function seek(t:number) {setRunning(false); setTick(t);}
   return <section className="paper replay-player" aria-label="Replay player">
     <div className="spread">
@@ -118,20 +131,30 @@ function Player({row,cohort}: {row:Replay; cohort:Replay[]}) {
       </div>
     </div>
     <p className="note my-3">{heat
-      ? `${cohort.length} matching ${row.device.toLowerCase()} replay${cohort.length===1?"":"s"} on ${pages[clip.page]}. Positions are approximate. Brighter spots indicate more clicks.`
+      ? `${cohort.length} matching ${row.device.toLowerCase()} replay${cohort.length===1?"":"s"} on ${pages[clip.page]}. Scroll to explore. Brighter spots indicate more clicks.`
       : row.os + " · " + place(row) + " · " + date.format(row.hour*3600000) + " UTC"}</p>
-    <div className={"replay-stage" + (row.device==="Mobile" ? " narrow" : "") + (running ? " running" : "")}>
-      <div className="replay-sheet" style={{height:heat?"100%":100000/clip.view+"%",top:heat?0:-offset/clip.view*100+"%"}}>
-        {clip.boxes.map(([id,x,y,w,h]) =>
-          <div key={id} className="replay-zone" style={{left:x/10+"%",top:y/10+"%",width:w/10+"%",height:h/10+"%"}}>
-            {zones[id]}
-          </div>)}
-      </div>
-      {heat ? <Heat rows={cohort} /> :
-        frame[1] !== "scroll" && <span className={"replay-pointer " + (frame[1]==="click" && tick-frame[0]<7 ? "tap" : "")}
-          style={{left:frame[2]+"%",top:frame[3]+"%"}} />}
-    </div>
-    {!heat && <>
+    {failed ? <p role="alert">Page preview unavailable. Refresh to try again.</p> :
+      heat ? <div className="replay-heat" role="region" tabIndex={0} aria-label="Scroll through click heatmap">
+        <div className="heat-sheet" style={{maxWidth:layout.width}}>
+          <img alt="" src={src} width={layout.width} height={layout.height} onError={()=>setFailed(true)} />
+          <Heat rows={cohort} layout={layout} />
+        </div>
+      </div> :
+      <div className="replay-stage" style={{aspectRatio:String(aspect),maxWidth:Math.min(1000,aspect*70)+"vh"}}>
+        <img className="replay-sheet" alt={pages[clip.page]+" page reconstruction"} src={src}
+          width={layout.width} height={layout.height} draggable={false} onError={()=>{setRunning(false);setFailed(true);}}
+          style={{transform:"translateY("+(-scroll/10)+"%)"}} />
+        <div className="replay-masthead" style={{aspectRatio:layout.width+"/"+layout.header}} aria-hidden="true">
+          <img alt="" src={src} width={layout.width} height={layout.height} draggable={false} />
+        </div>
+        {pointer && <span className={"replay-pointer"+(tap?" tap":"")} aria-hidden="true"
+          style={{left:pointer.x+"%",top:pointer.y+"%"}}>
+          <svg width="25" height="31" viewBox="0 0 25 31" fill="#102e32" stroke="white" strokeWidth="2" strokeLinejoin="round">
+            <path d="M2 2 22 17 13 18 18 27 13 29 8 20 2 26Z"/>
+          </svg>
+        </span>}
+      </div>}
+    {!heat && !failed && <>
       <div className="spread mt-3">
         <button className="action" onClick={()=>{ if(end) setTick(0); setRunning(!running); }}>{running?"Pause":end?"Play again":"Play"}</button>
         <b>{time(tick)} / {time(clip.duration)}</b>
@@ -139,10 +162,10 @@ function Player({row,cohort}: {row:Replay; cohort:Replay[]}) {
           {[1,2,4].map(v=><option key={v} value={v}>{v}×</option>)}
         </select>
       </div>
-      <input aria-label="Replay position" type="range" min={0} max={clip.duration} value={tick} onChange={e=>seek(Number(e.target.value))} />
+      <input aria-label="Replay position" aria-valuetext={time(tick)} type="range" min={0} max={clip.duration} value={Math.floor(tick)} onChange={e=>seek(Number(e.target.value))} />
       <p className="note">Scroll position {Math.round(frame[4]/10)}% · {frame[5] ? zones[frame[5]] + " link" : frame[1]}</p>
       <div className="replay-events">
-        {clicks(row).map((f:Frame,i) => <button className="export" key={i} onClick={()=>seek(f[0])}>
+        {events.map((f:Frame,i) => <button className="export" key={i} onClick={()=>seek(f[0])}>
           {time(f[0])} · {f[5] ? zones[f[5]] : "Click"}
         </button>)}
       </div>
@@ -150,21 +173,21 @@ function Player({row,cohort}: {row:Replay; cohort:Replay[]}) {
   </section>;
 }
 
-function Heat({rows}: {rows:Replay[]}) {
-  const bins = new Map<number, {x:number;y:number;total:number}>();
-  for (const {clip} of rows) {
-    for (const [,kind,x,y,scroll] of clip.frames) {
-      if (kind !== "click") continue;
-      const left = Math.round(x/4)*4;
-      const top = Math.round((scroll*(1000-clip.view)/1000 + y*clip.view/100)/20)*2;
-      const key = top * 101 + left;
-      const bin = bins.get(key) ?? {x:left,y:top,total:0};
+function Heat({rows,layout}: {rows:Replay[];layout:Backdrop}) {
+  const bins = new Map<string, {x:number;y:number;total:number}>();
+  for (const row of rows) {
+    for (const frame of clicks(row)) {
+      const {x,y} = project(row.clip,layout,frame);
+      const key = Math.round(x/3)+":"+Math.round(y*layout.height/layout.width/3);
+      const bin = bins.get(key) ?? {x:0,y:0,total:0};
       bin.total++;
+      bin.x += (x-bin.x)/bin.total;
+      bin.y += (y-bin.y)/bin.total;
       bins.set(key,bin);
     }
   }
   const peak = Math.max(1,...Array.from(bins.values(),b=>b.total));
-  return bins.size ? <>{Array.from(bins,([key,b]) => <span className="heat-point" key={key} title={b.total + " clicks"}
-    style={{left:b.x+"%",top:b.y+"%",opacity:0.38+0.62*b.total/peak}} />)}</> :
+  return bins.size ? <>{Array.from(bins,([key,b]) => <span className="heat-point" key={key} title={b.total + (b.total===1?" click":" clicks")}
+    style={{left:b.x+"%",top:b.y+"%",opacity:0.45+0.55*b.total/peak}} />)}</> :
     <span className="heat-empty">No clicks in these replays</span>;
 }
