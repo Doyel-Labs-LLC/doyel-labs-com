@@ -166,7 +166,8 @@ test("signed human owner loads the real protected document using native JWKS ver
   assert.match(response.headers.get("Content-Type")!, /text\/html/);
   assert.match(response.headers.get("Cache-Control")!, /no-store/);
   assert.doesNotMatch(response.headers.get("Content-Security-Policy")!, /plausible|cloudflareinsights/);
-  assert.match(await response.text(), /Website analytics/);
+  const heading = (await response.text()).match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1];
+  assert.equal(heading?.replace(/<[^>]+>/g, ""), "Website analytics");
   expectCalls(harness.outbound, ["jwks"]);
 });
 

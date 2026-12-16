@@ -59,7 +59,7 @@ test.describe("hosted owner entry", () => {
         expect(response.status()).toBe(403);
         expect(response.headers()["cache-control"]).toContain("no-store");
         expect(response.headers()["x-robots-tag"]).toContain("noindex");
-        expect(await response.text()).not.toContain("Website analytics");
+        expect((await response.text()).replace(/<[^>]+>/g, "")).not.toContain("Website analytics");
       }
     }
     const sitemap = await request.get(`${new URL(preview!).origin}/sitemap.xml`);
