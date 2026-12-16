@@ -36,13 +36,18 @@ test("location privacy is selected atomically at build time, preserving legal re
     const policy = selectLocationPolicy(selectAnalyticsPolicy(source, "cloudflare"), enabled);
     assert.equal(policy.includes("first-party approximate location counts"), enabled);
     assert.equal(policy.includes("First-party city and region collection is not enabled"), !enabled);
-    assert.doesNotMatch(policy, /<!-- location:/);
+    assert.equal(policy.includes("Optional page replays"), enabled);
+    assert.equal(policy.includes("Allow this replay"), enabled);
+    assert.equal(policy.includes("page replays are disabled"), !enabled);
+    assert.doesNotMatch(policy, /No session replay|<!-- location:/);
+    if (enabled) assert.match(policy, /expire automatically[\s\S]+14 days/);
     assert.match(policy, /under_review: true/);
     if (enabled) assert.match(policy, /31 days[\s\S]+30 additional days/);
   }
   assert.throws(() => selectLocationPolicy("missing", true));
   assert.throws(() => selectLocationPolicy(source + source, true));
   const html = readFileSync(path.join("out", "legal", "privacy", "index.html"), "utf8");
+  assert.equal(html.includes("Optional page replays"), locationAnalyticsEnabled);
   assert.equal(html.includes("first-party approximate location counts"), locationAnalyticsEnabled);
   assert.equal(html.includes("First-party city and region collection is not enabled"), !locationAnalyticsEnabled);
 });

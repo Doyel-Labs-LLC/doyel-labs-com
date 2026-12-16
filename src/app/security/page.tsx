@@ -23,11 +23,11 @@ import { locationAnalyticsEnabled } from "@/lib/location-config";
 
 export const metadata: Metadata = {
   title: "Security — what this website does with your information",
-  description: `How ${site.domain} handles your information, in plain English: no cookies, no tracking, and a contact form that emails a person. Every line is backed by the site's code.`,
+  description: `How ${site.domain} protects contact inquiries, measures product interest and handles optional feedback. Every line is backed by the site's code.`,
   alternates: { canonical: `https://${site.domain}/security/` },
   openGraph: {
     title: "Security — what this website does with your information",
-    description: `How ${site.domain} handles your information, in plain English: no cookies, no tracking, and a contact form that emails a person. Every line is backed by the site's code.`,
+    description: `How ${site.domain} protects contact inquiries, measures product interest and handles optional feedback. Every line is backed by the site's code.`,
     url: `https://${site.domain}/security/`,
   },
 };
@@ -79,17 +79,17 @@ export default function Security() {
           <Eyebrow>When you visit</Eyebrow>
           <H2>What we count when you visit, and what we don&apos;t.</H2>
           <Body>
-            We do measure traffic, and we&apos;d rather tell you exactly how than pretend we don&apos;t.
+            Traffic reports help us understand how visitors use this site. Contact inquiries stay separate.
           </Body>
           <div className="mt-10">
             <Grid3>
               <Card title="Cookieless analytics">
                 {analyticsLabel} counts page views, referrers, and broad browser and device categories. No cookies, no
-                persistent identifier, no session recording. If your browser blocks it, nothing breaks.
+                persistent visitor identifier. The site still works if you block the analytics beacon.
               </Card>
               <Card title="Approximate location counts">
                 {locationAnalyticsEnabled
-                  ? "We keep hourly counts of visits by country, region, and city, using the approximate location Cloudflare attaches to the request. Nothing about you is stored with it: no IP address, no page path, no identifier. Do Not Track and Global Privacy Control are honored, and the counts are deleted after about 31 days."
+                  ? "Cloudflare estimates the country, region and city for page views and product clicks. Our counters omit IP addresses and visitor IDs. We honor Do Not Track and Global Privacy Control for these counts. See our privacy policy for retention details."
                   : "Approximate-location counting is switched off in this build."}
               </Card>
               <Card title="Static files over HTTPS">
@@ -115,7 +115,7 @@ export default function Security() {
           <Eyebrow>When you send the form</Eyebrow>
           <H2>Where your message goes, step by step.</H2>
           <Body>
-            The contact form is the one place this site takes information from you. Here is exactly what happens to it.
+            Here is how we handle the information you send in a contact inquiry.
           </Body>
           <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-5">
             <Feature step="01" title="It must come from here">
@@ -147,12 +147,14 @@ export default function Security() {
 
       {/* 4. WHAT WE DON'T DO */}
         <Section className="reveal">
-          <Eyebrow>What we don&apos;t do</Eyebrow>
-          <H2>Three things this site will never add.</H2>
+          <Eyebrow>Your choices</Eyebrow>
+          <H2>How we protect your privacy.</H2>
           <div className="mt-10">
             <Grid3>
-              <Card title="No session replay, ever">
-                No tools that record your screen, your mouse, or what you type. Not now, not later.
+              <Card title="Optional page feedback">
+                {locationAnalyticsEnabled
+                  ? "On Home and Work, you can opt in to a replay of clicks, scrolling and pointer movement on a simplified map. Discard it before upload at any time. No screen images, typing or forms are recorded. Replays expire after 14 days."
+                  : "Page replays are disabled in this build."}
               </Card>
               <Card title="No ad pixels or retargeting">
                 Nothing here tells an ad network you visited. You won&apos;t see us following you around the web.

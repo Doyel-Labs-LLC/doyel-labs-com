@@ -1,3 +1,4 @@
+import { ReplayChoice } from "./replay-choice";
 import { products, type Product } from "@/lib/products";
 
 export function ExternalArrow() {
@@ -39,9 +40,12 @@ function ProductArt({ product }: { product: Product }) {
 
 export function ProductCatalog() {
   return (
-    <div className="grid gap-y-12 md:grid-cols-2 md:gap-x-9 md:gap-y-16">
-      {products.map((product) => <ProductCard key={product.key} p={product} />)}
-    </div>
+    <>
+      <ReplayChoice />
+      <div className="grid gap-y-12 md:grid-cols-2 md:gap-x-9 md:gap-y-16">
+        {products.map((product) => <ProductCard key={product.key} p={product} />)}
+      </div>
+    </>
   );
 }
 

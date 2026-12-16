@@ -5,6 +5,41 @@
 /* Doyel Labs — v12 stylesheet. Tokens live in tailwind.config.ts and are
  * documented in DESIGN.md. Warm cream paper, deep teal, amber light. */
 
+.replay-choice {
+  width: min(92vw, 32rem);
+  margin: auto;
+  max-height: 85dvh;
+  border: 1px solid #11262930;
+  background: #fbf6ec;
+  color: #112629;
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 32px);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.replay-choice::backdrop { background: #10262988; }
+.replay-choice p { margin: 14px 0; }
+.replay-choice button, .replay-bar button {
+  padding: 8px 12px;
+  border: 1px solid currentColor;
+  font-weight: 600;
+  border-radius: 10px;
+  min-height: 44px;
+}
+.replay-choice button { flex: auto; }
+.replay-choice button:hover { background: #08718710; }
+.replay-bar {
+  position: fixed; z-index: 80; bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%);
+  display: flex; flex-wrap: wrap; white-space: nowrap; justify-content: center;
+  align-items: center; gap: 8px; width: max-content; max-width: 96vw;
+  background: #112629; color: #fffaf2; padding: 8px 12px;
+  border-radius: 14px; font-size: 14px; box-shadow: 0 4px 20px #11262933;
+}
+.replay-bar span { color: #f7c576; font-weight: 600; }
+.replay-bar button { padding: 6px 9px; }
+.replay-bar button:focus-visible { outline-color: #f7c576; }
+
 :root {
   color-scheme: light;
   --m-fast: 160ms;

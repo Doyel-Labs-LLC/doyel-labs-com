@@ -14,9 +14,9 @@ us, and when we build or host software for you. BAI has its own privacy notice a
 
 ## When you visit this website
 
-**We measure traffic, and this section says exactly how.** The paragraphs below are
-selected automatically from the configuration the site was built with, so what you read
-here matches what actually runs.
+We use website traffic reports to improve the site. Our contact form and
+visitor measurements are separate. The following sections explain what we
+collect, how long we keep it and the choices you have.
 
 <!-- analytics:plausible -->
 The public pages on `doyel-labs.com` use **Plausible Analytics** (plausible.io). It is the
@@ -92,20 +92,65 @@ coordinates, or visitor IDs. We do not connect them to contact details or browsi
 histories. Only the owner can view the reports.
 We remove totals older than 31 days on the next recorded click. Cloudflare backups
 may retain deleted totals for up to 30 additional days.
+
+### Optional page replays
+
+**You decide each time.** On the homepage and Work page, you can choose
+**Help improve this page** near the product catalog. Opening that invitation does
+not start a replay. Only **Allow this replay** requests one, for that page only. Your browser
+first checks availability with our server. This check sends no replay or identifier.
+If the check fails, recording stays off.
+You can decline or ignore it and use the site normally. Your choice is not saved
+for another visit. We honor Do Not Track and Global Privacy Control for replays.
+The separate traffic and product counts described above have their own settings.
+
+**What the owner sees.** We use a simplified page map to understand which
+sections people reach, which links they try and where navigation could improve.
+We sample pointer positions, clicks or taps, scroll depth, elapsed time, product
+links and the positions of predefined page sections. We combine clicks from shared
+replays into heatmaps. The report includes the page name, hour of receipt,
+broad device and operating system categories, and approximate country and region.
+Network location can be wrong. Even without names, an unusual combination of
+activity and location could distinguish a visit.
+
+**What stays out.** Replay does not capture screenshots, video, audio, camera
+images, page text, typed keys, form fields, query strings or other sites.
+We exclude the contact page, private dashboard and all other pages. Opening the
+contact form discards an active replay. We do not store IP addresses, raw browser
+headers, precise coordinates or city names in replay records. We use no replay
+cookies, persistent visitor IDs, advertising integrations or third-party replay
+scripts. We do not connect replays to contact inquiries.
+
+**How to stop.** While the replay is active, choose **Discard** to cancel it
+before upload or **Stop & send** to finish and share. Your browser holds the
+replay in memory until it ends. It attempts one upload when the tab is hidden
+or closed, when the viewport width changes substantially or when the replay
+reaches five minutes or 360 samples, whichever comes first. Navigating within
+the site can discard an unfinished replay. We never resume it automatically.
+
+**Access and retention.** Cloudflare processes the upload for Doyel Labs.
+We set each replay to expire automatically in Cloudflare Workers KV after
+14 days. The site owner can review it through the access-controlled dashboard.
+Heatmaps are calculated during review and are not saved separately. To request
+earlier removal, email `support@doyel-labs.com` with the page and approximate
+time. Because we do not collect your name or email with a replay, we may not
+be able to identify it from an email address alone.
+
 <!-- /location -->
 
 <!-- location:disabled -->
 First-party city and region collection is not enabled for this website build.
+
+Product click reports and page replays are disabled in this build.
 <!-- /location -->
 
-**No session replay, no ad pixels.** There is no Google Analytics, Meta Pixel, Microsoft
-Clarity, Hotjar, or any session-replay tool on this site, and we do not record form
-values, keystrokes, or page content.
+**No ad pixels.** We do not use Google Analytics, Meta Pixel, Microsoft Clarity
+or Hotjar on this site. We do not sell visitor activity or use it for retargeting.
 
 **Hosting.** The site is served by Cloudflare Pages. Cloudflare sees the same connection
 data any web host sees (IP address, request headers) and applies its own privacy terms.
 
-**Owner dashboard.** Aggregate reports are viewed on a private page protected by
+**Owner dashboard.** Reports are viewed on a private page protected by
 Cloudflare Access, available only to the site owner. Visitor analytics is not collected
 on that page.
 
@@ -147,7 +192,8 @@ build unless the written scope says so and names the safeguards.
 
 ## Where
 
-Our systems and the processors above are in the United States.
+Doyel Labs is based in the United States. Our providers operate networks in multiple
+regions and may process information outside your country.
 
 ## Your rights
 

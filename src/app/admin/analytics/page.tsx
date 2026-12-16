@@ -4,7 +4,7 @@ import { AnalyticsDashboard } from "@/components/analytics-dashboard";
 
 export const metadata: Metadata = {
   title: "Private analytics",
-  description: "Owner-only aggregate website analytics.",
+  description: "Private traffic reports and opt-in page replays.",
   robots: { index: false, follow: false, googleBot: { index: false, follow: false } },
   referrer: "no-referrer",
   alternates: { canonical: "/admin/analytics/" },

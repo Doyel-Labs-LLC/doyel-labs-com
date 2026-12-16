@@ -99,6 +99,109 @@ async function runtime(t: TestContext, options: {
   };
 }
 
+
+const replayWrite = origin + "/api/analytics/replay/";
+const replayRead = origin + "/api/admin/analytics/replays/?period=30d";
+const example = {
+  consent:"replay-v1", page:"home", view:250, duration:14,
+  boxes:[["hero",0,0,1000,250]], frames:[[0,"scroll",0,0,0,null],[10,"click",20,70,0,"doxiedrop"]],
+};
+async function prepareGate(db: NonNullable<Awaited<ReturnType<typeof runtime>>["db"]>) {
+  const sql = await readFile("migrations/location/0004_replay_gate.sql", "utf8");
+  for (const statement of sql.split(";").filter(s => s.trim())) await db.prepare(statement).run();
+}
+
+test("replay gate starts disabled, isolates KV, expires in 14 days and caps concurrent writes", async t => {
+  const h = await runtime(t);
+  const db = h.db!;
+  const kv = await h.mf.getKVNamespace("CONTACT_KV");
+  await prepareGate(db);
+  const start = () => h.post({url:replayWrite,body:'{"start":"replay-v1"}'});
+  assert.equal((await start()).status,429);
+  const post = () => h.post({url:replayWrite, body:JSON.stringify(example), headers:{
+    "User-Agent":"Mozilla/5.0 (iPhone) Mobile secret", "CF-IPCity":"SecretCity",
+    Referer:origin+"/?name=Secret", Cookie:"secret=1",
+  }});
+  assert.equal((await post()).status,429);
+  assert.equal((await kv.list({prefix:"replay:v1:"})).keys.length,0);
+  await db.prepare("UPDATE replay_gate SET enabled=1").run();
+  assert.equal((await start()).status,204);
+  const now = Math.floor(Date.now()/1000);
+  const result = await Promise.all(Array.from({length:15},post));
+  assert.equal(result.filter(r => r.status === 202).length,12);
+  assert.equal((await start()).status,429);
+  assert.equal(result.filter(r => r.status === 429).length,3);
+  assert.deepEqual(await result.find(r=>r.status===202)!.json(), {status:"accepted"});
+  const keys = (await kv.list({prefix:"replay:v1:"})).keys;
+  assert.equal(keys.length,12);
+  assert.ok(keys.every(k => k.expiration! >= now + 14 * 86400 && k.expiration! <= now + 14 * 86400 + 15));
+  const data = JSON.parse((await kv.get(keys[0].name))!);
+  assert.deepEqual(data,{clip:example,hour:hour()/3600,region:"Wyoming",country:"US",device:"Mobile",os:"iOS"});
+  await kv.put("receipt:secret","private");
+  const old = hour()/3600 - 14*24 - 1;
+  await kv.put("replay:v1:" + (999999-old) + ":" + crypto.randomUUID(),JSON.stringify({...data,hour:old}));
+  const response = await h.read(await token(),replayRead);
+  assert.equal(response.status,200);
+  assert.match(response.headers.get("Cache-Control")!,/no-store/);
+  assert.equal(response.headers.get("Access-Control-Allow-Origin"),null);
+  const report = await response.json() as {rows:unknown[];enabled:boolean};
+  assert.equal(report.rows.length,12);
+  assert.equal(report.enabled,true);
+  assert.doesNotMatch(JSON.stringify(report),/secret|cookie|Casper|replay:v1:|private|Referer|User-Agent/i);
+  await db.prepare("UPDATE replay_gate SET enabled=0, admissions=0").run();
+  assert.equal((await post()).status,429);
+  assert.equal((await kv.list({prefix:"replay:v1:"})).keys.length,13);
+});
+
+test("owner replay list bounds the library, respects date windows and ignores other keys", async t => {
+  const h = await runtime(t);
+  await prepareGate(h.db!);
+  const kv = await h.mf.getKVNamespace("CONTACT_KV");
+  const put = async (when:number) => kv.put("replay:v1:" + (999999-when) + ":" + crypto.randomUUID(),
+    JSON.stringify({hour:when,clip:example,country:"US",region:"Wyoming",device:"Desktop",os:"Windows"}));
+  const current = hour()/3600;
+  await put(current);
+  for (let i=0;i<42;i++) await put(current - 48);
+  const recent = await (await h.read(await token(),replayRead.replace("30d","24h"))).json() as {rows:unknown[];limited:boolean};
+  assert.equal(recent.rows.length,1);
+  assert.equal(recent.limited,false);
+  const week = await (await h.read(await token(),replayRead.replace("30d","7d"))).json() as {rows:{hour:number}[];limited:boolean};
+  assert.equal(week.rows.length,40);
+  assert.equal(week.rows[0].hour,current);
+  assert.equal(week.limited,true);
+});
+
+test("replay rejects extra fields, sensitive pages, invalid timing, oversized input, privacy signals and cross-site calls", async t => {
+  const h = await runtime(t);
+  const db = h.db!;
+  await prepareGate(db);
+  await db.prepare("UPDATE replay_gate SET enabled=1").run();
+  const attempt = (patch: object, headers?: Record<string,string>) =>
+    h.post({url:replayWrite,body:JSON.stringify({...example,...patch}),headers});
+  for (const bad of [
+    {consent:null}, {page:"/admin/analytics/"}, {page:"contact"}, {page:"home?secret"}, {url:origin},
+    {frames:[[0,"scroll",0,0,0,null],[3,"click",4,8,2,"bai","secret"]]},
+    {boxes:[["contact",1,2,3,4]]}, {boxes:[["hero",1,2,1000,1]]}, {duration:3001}, {view:0},
+    {frames:[[0,"scroll",0,0,0,null],[20,"click",5,50,1,"bai"]]},
+    {frames:[[0,"scroll",0,0,0,null],[2,"move",20,70,3,"bai"]]},
+    {frames:[[0,"scroll",0,0,0,null],[2,"input",20,70,3,null]]},
+    {frames:Array(361).fill(example.frames[0])}, {extra:"x".repeat(16400)},
+  ]) assert.equal((await attempt(bad)).status,400);
+  for (const headers of [{DNT:"1"},{"Sec-GPC":"1"}]) assert.equal((await attempt({},headers)).status,503);
+  assert.equal((await attempt({},{"Sec-Fetch-Site":"cross-site"})).status,403);
+  assert.equal((await attempt({},{Origin:"https://example.com"})).status,403);
+  assert.equal((await attempt({},{"Content-Type":"text/plain"})).status,400);
+  assert.equal((await h.post({url:replayWrite+"?x",body:JSON.stringify(example)})).status,400);
+  assert.equal((await h.post({url:replayWrite,method:"GET"})).status,405);
+  assert.equal((await h.post({url:replayWrite.replace(origin,"https://preview.pages.dev"),body:JSON.stringify(example)})).status,403);
+  assert.equal((await db.prepare("SELECT admissions FROM replay_gate").first())!.admissions,0);
+  assert.equal((await (await h.mf.getKVNamespace("CONTACT_KV")).list()).keys.length,0);
+  assert.equal((await h.read("",replayRead)).status,401);
+  assert.equal((await h.read(await token({email:"other@example.test"}),replayRead)).status,403);
+  assert.equal((await h.read(await token(),replayRead,{Origin:"https://example.test"})).status,403);
+  assert.equal((await h.read(await token(),replayRead+"&key=receipt:secret")).status,400);
+});
+
 const clickUrl = origin + "/api/analytics/product-click/";
 const productsUrl = origin + "/api/admin/analytics/products/";
 async function installClicks(db: NonNullable<Awaited<ReturnType<typeof runtime>>["db"]>) {

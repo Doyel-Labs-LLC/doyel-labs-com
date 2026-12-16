@@ -1,0 +1,206 @@
+import { expect, test, type Page } from "@playwright/test";
+import { locationAnalyticsEnabled } from "../../src/lib/location-config";
+import { isClip, type Replay } from "../../src/lib/replays";
+
+test.afterEach(async ({context}) => {
+  // Drain local asset responses before Playwright disposes the API request context.
+  await context.unrouteAll({behavior:"wait"});
+});
+
+const origin = "https://doyel-labs.com";
+async function site(page:Page) {
+  const sent: {body:string; headers:Record<string,string>}[] = [];
+  await page.context().route("**/*", async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.pathname === "/api/analytics/replay/") {
+      if (req.postData() === '{"start":"replay-v1"}') return route.fulfill({status:204});
+      sent.push({body:req.postData() ?? "",headers:await req.allHeaders()});
+      return route.fulfill({status:202,json:{status:"accepted"}});
+    }
+    if (url.pathname.startsWith("/api/")) return route.fulfill({status:204});
+    if (url.origin === origin || url.hostname === "preview.pages.dev") {
+      const response = await route.fetch({url:"http://127.0.0.1:3191"+url.pathname+url.search,maxRedirects:0});
+      return route.fulfill({status:response.status(),headers:response.headers(),body:await response.body()});
+    }
+    if (url.hostname === "doxiedrop.app") return route.fulfill({contentType:"text/html",body:"Product"});
+    return route.abort();
+  });
+  return sent;
+}
+const invitation = (page:Page) => page.getByRole("button",{name:"Help improve this page"});
+async function allow(page:Page) {
+  await invitation(page).click();
+  await page.getByRole("button",{name:"Allow this replay"}).click();
+  await expect(page.getByRole("button",{name:"Discard"})).toBeVisible();
+}
+
+test("replay never invites on sensitive pages, previews or privacy opt-outs",async ({page})=>{
+  const sent = await site(page);
+  for (const url of [origin+"/contact/",origin+"/admin/analytics/",origin+"/about/","https://preview.pages.dev/"]) {
+    await page.goto(url);
+    await page.waitForLoadState("load");
+    await expect(invitation(page)).toHaveCount(0);
+  }
+  for (const signal of ["doNotTrack","globalPrivacyControl"]) {
+    await page.addInitScript(property=>{
+      for (const name of ["doNotTrack","globalPrivacyControl"]) Object.defineProperty(navigator,name,
+        {value:property===name ? name==="doNotTrack"?"1":true : undefined, configurable:true});
+    },signal);
+    await page.goto(origin+"/");
+    await page.mouse.move(120,220);
+    await expect(invitation(page)).toHaveCount(0);
+  }
+  expect(sent).toHaveLength(0);
+});
+
+test("replay is opt-in, sends bounded geometry without text or credentials, terminates after one upload", async ({page})=>{
+  const sent = await site(page);
+  await page.context().addCookies([{ name:"unrelated",value:"secret",domain:"doyel-labs.com",path:"/",secure:true }]);
+  await page.goto(origin+"/?secret=private#products");
+  await page.mouse.move(34,54);
+  if (!locationAnalyticsEnabled) return expect(invitation(page)).toHaveCount(0);
+  await invitation(page).click();
+  await page.getByRole("dialog").screenshot({path:"test-results/consent.png"});
+  await page.getByRole("button",{name:"No thanks"}).click();
+  await page.mouse.move(100,130);
+  expect(sent).toHaveLength(0);
+  await page.reload();
+  await allow(page);
+  await page.mouse.move(224,240);
+  await page.mouse.wheel(0,150);
+  await page.keyboard.type("private-secret");
+  await page.locator("#products h2").click();
+  await page.getByRole("button",{name:"Stop & send"}).click();
+  await expect(page.getByText(/Replay sent and recording stopped/)).toBeVisible();
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
+  expect(sent).toHaveLength(1);
+  const body = JSON.parse(sent[0].body);
+  expect(isClip(body)).toBe(true);
+  expect(body.page).toBe("home");
+  expect(body.boxes.map((box:string[])=>box[0])).toContain("doxiedrop");
+  expect(sent[0].headers.cookie).toBeUndefined();
+  expect(sent[0].headers.referer).toBeUndefined();
+  expect(sent[0].body).not.toMatch(/private|secret|https|@|query|Our products|text|input/i);
+  expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length])).toEqual([0,0]);
+});
+
+test("no recording starts when server consent check fails", async ({page})=>{
+  const sent = await site(page);
+  await page.route("**/api/analytics/replay/", route=>route.fulfill({status:429}));
+  await page.goto(origin+"/");
+  if (!locationAnalyticsEnabled) return expect(invitation(page)).toHaveCount(0);
+  await invitation(page).click();
+  await page.getByRole("button",{name:"Allow this replay"}).click();
+  await expect(page.getByText("Replay unavailable. Nothing was recorded.")).toBeVisible();
+  await expect(page.getByLabel("Replay controls")).toHaveCount(0);
+  expect(sent).toHaveLength(0);
+});
+
+test("discard, contact dialogs and newly enabled privacy controls prevent replay upload",async ({page})=>{
+  const sent = await site(page);
+  await page.goto(origin+"/work/");
+  if (!locationAnalyticsEnabled) return expect(invitation(page)).toHaveCount(0);
+  await allow(page);
+  await page.mouse.move(55,66);
+  await page.getByRole("button",{name:"Discard"}).click();
+  await page.goto(origin+"/");
+  await allow(page);
+  await page.mouse.move(99,110);
+  await page.getByRole("button",{name:"Discuss a project"}).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator("[aria-label='Replay controls']")).toHaveCount(0);
+  await page.goto(origin+"/");
+  await allow(page);
+  await page.mouse.move(112,200);
+  await page.evaluate(()=>Object.defineProperty(navigator,"globalPrivacyControl",{value:true}));
+  await page.getByRole("button",{name:"Stop & send"}).click();
+  await expect(page.getByText(/Nothing was sent/)).toBeVisible();
+  expect(sent).toHaveLength(0);
+});
+
+test("replay ends after five minutes and never resumes without a fresh opt-in",async ({page})=>{
+  const sent = await site(page);
+  await page.clock.install();
+  await page.goto(origin+"/");
+  if (!locationAnalyticsEnabled) return expect(invitation(page)).toHaveCount(0);
+  await allow(page);
+  await page.mouse.move(234,220);
+  await page.clock.fastForward(301000);
+  await expect.poll(()=>sent.length).toBe(1);
+  expect(JSON.parse(sent[0].body).duration).toBe(3000);
+  await expect(page.getByLabel("Replay controls")).toHaveCount(0);
+  await page.mouse.move(100,50);
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
+  expect(sent).toHaveLength(1);
+});
+
+test("a product click records the fixed product ID on a narrow viewport, never its URL", async ({page})=>{
+  const sent = await site(page);
+  await page.setViewportSize({width:320,height:740});
+  await page.goto(origin+"/");
+  if (!locationAnalyticsEnabled) return expect(invitation(page)).toHaveCount(0);
+  await allow(page);
+  const popup = page.context().waitForEvent("page");
+  await page.locator('#products a[href="https://doxiedrop.app"]').click();
+  await (await popup).close();
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect.poll(()=>sent.length).toBe(1);
+  expect(sent[0].body).toContain('"doxiedrop"');
+  expect(sent[0].body).not.toContain("doxiedrop.app");
+  expect(isClip(JSON.parse(sent[0].body))).toBe(true);
+});
+
+const sample: Replay = {
+  hour: Math.floor(Date.now()/3600000),country:"US",region:"Wyoming",device:"Desktop",os:"Windows",
+  clip:{consent:"replay-v1",page:"home",duration:138,view:320,
+    boxes:[["hero",55,0,890,260],["doxiedrop",55,280,435,210],["routewage",510,280,435,210],
+      ["connectionloop",55,510,435,210],["bai",510,510,435,210],["updates",55,740,890,200]],
+    frames:[[0,"scroll",0,0,0,null],[12,"move",10,20,150,null],[34,"scroll",0,0,385,null],
+      [56,"click",72,30,385,"routewage"],[65,"click",21,38,385,"doxiedrop"],[120,"scroll",0,0,800,null]]},
+};
+test("private player is on demand, supports search, seeking and heatmaps, clears on hide and rejects malformed records",async ({page})=>{
+  let requests = 0;
+  let fail = false;
+  await page.route("**/api/admin/analytics/replays/**",route=>{
+    requests++;
+    return route.fulfill({json:{enabled:true,limited:false,rows:fail ? [{...sample, url:"secret"}] :
+      [sample,{...sample,device:"Mobile",region:"Colorado",os:"Android"}]}});
+  });
+  await page.goto("/admin/analytics/");
+  const panel = page.getByRole("region",{name:"Session replays"});
+  const open = panel.getByRole("button",{name:"Review replays"});
+  await expect(open).toBeVisible();
+  expect(requests).toBe(0);
+  await open.click();
+  await expect(panel.getByText("2 shared replays")).toBeVisible();
+  await panel.getByLabel("Device",{exact:true}).selectOption("Desktop");
+  await expect(panel.getByText("1 shared replay")).toBeVisible();
+  await panel.getByLabel("Product clicked").selectOption("BAI Desk");
+  await expect(panel.getByText("No shared replays match these filters.")).toBeVisible();
+  await panel.getByRole("button",{name:"Reset filters"}).click();
+  await panel.getByRole("button",{name:"Play",exact:true}).click();
+  await expect.poll(()=>panel.getByLabel("Replay position").inputValue()).not.toBe("0");
+  await panel.getByRole("button",{name:"Pause"}).click();
+  await panel.getByRole("button",{name:/RouteWage/}).click();
+  await expect(panel.getByLabel("Replay position")).toHaveValue("56");
+  await panel.screenshot({path:"test-results/replays.png"});
+  await panel.getByRole("button",{name:"Click heatmap"}).click();
+  await expect(panel.locator(".heat-point")).toHaveCount(2);
+  for (const width of [768,375,320]) {
+    await page.setViewportSize({width,height:820});
+    expect(await panel.evaluate(el=>el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  await panel.screenshot({path:"test-results/replay-phone.png"});
+  await panel.getByRole("button",{name:"Close replays"}).click();
+  await expect(panel.getByText("2 shared replays")).toHaveCount(0);
+  fail = true;
+  await open.click();
+  await expect(panel.getByRole("alert")).toBeVisible();
+  fail = false;
+  await open.click();
+  await expect(panel.getByText("2 shared replays")).toBeVisible();
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect(panel).toHaveCount(0);
+  expect(await page.evaluate(()=>[localStorage.length,sessionStorage.length])).toEqual([0,0]);
+});

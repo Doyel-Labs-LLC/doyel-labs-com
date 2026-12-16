@@ -6,6 +6,7 @@ import { isAnalyticsReport } from "@/lib/analytics-contract";
 import { TrafficTrend, intervalLabel } from "./traffic-trend";
 import { TechnologyDashboard } from "./technology-dashboard";
 import { ExportCsv, number, RankedTable } from "./report-tools";
+import { ReplayDashboard } from "./replay-dashboard";
 import { ProductDashboard } from "./product-dashboard";
 import { LocationDashboard } from "./location-dashboard";
 
@@ -135,6 +136,7 @@ export function AnalyticsDashboard() {
             {state.kind !== "paused" && <a href="#products">Products</a>}
             {ready && <><a href="#technology">Devices &amp; OS</a><a href="#audience">Traffic sources</a></>}
             <a href="#locations">Locations</a>
+            {state.kind !== "paused" && <a href="#replays">Replays</a>}
           </nav>
         </div>
       </header>
@@ -193,6 +195,7 @@ export function AnalyticsDashboard() {
           </section>
         </>}
         <LocationDashboard key={`geo-${preset}-${revision}`} initialPeriod={preset} />
+        {state.kind !== "paused" && <ReplayDashboard key={`replay-${preset}-${revision}`} period={preset} />}
         <footer>
           <div className="spread"><h2 className="font-display">Reading the numbers</h2><a href="#main">Back to top ↑</a></div>
           <p>Visits count direct or external arrivals. One person can visit several times. Traffic, product clicks and location counts come from separate measurements and cannot be matched to individuals.</p>
