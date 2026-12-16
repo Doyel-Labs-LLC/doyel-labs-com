@@ -544,3 +544,54 @@ test("retention batches stop at 8000 rows, signal backlog, and finish safely on 
   assert.equal((await h.db!.prepare("SELECT COUNT(*) AS n FROM location_hourly").first())!.n, 0);
   assert.equal((await h.db!.prepare("SELECT COUNT(*) AS n FROM location_daily_budget").first())!.n, 0);
 });
+
+test("linked visits are site-bound, expire, and consume both codes atomically without exposing them",async t=>{
+  const h=await runtime(t);
+  const db=h.db!;
+  await prepareGate(db);
+  await db.prepare(await readFile("migrations/location/0005_journey.sql","utf8")).run();
+  await db.prepare("UPDATE replay_gate SET enabled=1").run();
+  const code=crypto.randomUUID();
+  const clip={...example,frames:[example.frames[0],[10,"click",10,50,0,"routewage"]]};
+  const send=(handoff:string,part=clip)=>h.post({url:replayWrite,body:JSON.stringify({consent:"journey-v1",handoff,clip:part})});
+  const url=replayWrite+"journey/";
+  const claim=(code:string,steps?:unknown,headers:Record<string,string>={})=>h.post({
+    url,body:JSON.stringify({consent:"journey-v1",code,steps}),headers:{Origin:"https://routewage.com",...headers}});
+  assert.equal((await send(code,example)).status,400);
+  assert.equal((await send(code)).status,202);
+  const saved=await db.prepare("SELECT * FROM journey_codes").first();
+  assert.ok(!JSON.stringify(saved).includes(code));
+  assert.equal((await claim(code,undefined,{Origin:"https://example.org"})).status,403);
+  assert.equal((await claim(code,undefined,{Origin:"https://baidesk.app"})).status,409);
+  for (const headers of [{DNT:"1"},{"Sec-GPC":"1"},{Cookie:"test=x"}]) {
+    assert.equal((await claim(code,undefined,headers as Record<string,string>)).status,403);
+  }
+  const results=await Promise.all([claim(code),claim(code)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  const {upload}=await results.find(r=>r.status===200)!.json() as {upload:string};
+  const steps=[{...example,page:"wage",frames:[example.frames[0],[9,"click",11,12,0,"price"]]},
+    {...example,page:"pricing",frames:[example.frames[0],[10,"click",45,66,0,"access"]]}];
+  for(const invalid of [[{...steps[0],page:"contact"}],[{...steps[0],email:"a"}],[{...steps[0],page:"desk"}],Array(9).fill(steps[0])]) {
+    assert.equal((await claim(upload,invalid)).status,400);
+  }
+  assert.equal((await claim(code,steps)).status,409);
+  await db.prepare("UPDATE replay_gate SET enabled=0").run();
+  assert.equal((await claim(upload,steps)).status,409);
+  await db.prepare("UPDATE replay_gate SET enabled=1").run();
+  const attempts=await Promise.all([claim(upload,steps),claim(upload,steps)]);
+  assert.deepEqual(attempts.map(r=>r.status).sort(),[202,409]);
+  const report=await h.read(undefined,replayRead);
+  assert.equal(report.status,200);
+  const raw=await report.text();
+  assert.deepEqual(JSON.parse(raw).rows[0].steps,steps);
+  assert.ok(!raw.includes(upload)&&!raw.includes(code)&&!raw.includes("replay:v1:"));
+  const expired=crypto.randomUUID();
+  await send(expired);
+  await db.prepare("UPDATE journey_codes SET expires=0").run();
+  assert.equal((await claim(expired)).status,409);
+  const loop="https://connectionloop.app";
+  const pre=await h.post({url,method:"OPTIONS",headers:{Origin:loop}});
+  assert.equal(pre.status,204);
+  assert.equal(pre.headers.get("Access-Control-Allow-Origin"),loop);
+  assert.equal(pre.headers.get("Access-Control-Allow-Credentials"),null);
+});

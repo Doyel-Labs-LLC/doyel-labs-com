@@ -318,3 +318,37 @@ test("expanded replay preserves position, highlights events and navigates scoped
   await expect(modal).toHaveCount(0);
   await expect(page.locator(".replay-sheet")).toHaveCount(0);
 });
+
+test("linked journey plays in order, shows goal clicks, filters the cohort and clears on hide",async ({page})=>{
+  const start={...sample.clip,duration:9,frames:[[0,"scroll",0,0,0,null],[5,"click",75,50,250,"routewage"]]};
+  const part={...start,boxes:[["hero",0,0,1000,260]],duration:30};
+  const steps=[
+    {...part,page:"wage",frames:[[0,"scroll",0,0,0,null],[28,"click",63,3,0,"price"]]},
+    {...part,page:"pricing",view:700,frames:[[0,"scroll",0,0,0,null],[26,"click",27,48,0,"access"]]},
+  ];
+  await page.route("**/api/admin/analytics/replays/**",route=>route.fulfill({
+    json:{enabled:true,limited:false,rows:[{...sample,clip:start,steps},sample]},
+  }));
+  await page.goto("/admin/analytics/");
+  const press=(name:string)=>page.getByRole("button",{name,exact:true}).click({timeoutMs:5000});
+  await press("Review replays");
+  const panel=page.getByRole("region",{name:"Session replays"});
+  const summary=panel.getByRole("region",{name:"Product journeys"});
+  await expect(summary).toContainText("Clicked through 2");
+  await expect(summary).toContainText("Linked replay 1");
+  await expect(summary).toContainText("Request access 1");
+  await press("Linked visits only");
+  await expect(panel.getByText("1 shared replay")).toBeVisible();
+  await press("Play");
+  await expect(panel.getByRole("img",{name:"RouteWage page reconstruction"})).toBeVisible();
+  await press("Pause");
+  await press("3 · RouteWage · Pricing · 0:03");
+  await press("0:02 · Request access");
+  await expect(panel.getByRole("img",{name:"RouteWage · Pricing page reconstruction"})).toBeVisible();
+  await panel.screenshot({path:"test-results/linked-journey.png"});
+  await press("Click heatmap");
+  await expect(panel.locator(".heat-point")).toHaveCount(1);
+  await expect(panel.locator(".heat-sheet img")).toHaveAttribute("src",/^\/media\/replay\/pricing-/);
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect(panel).toHaveCount(0);
+});

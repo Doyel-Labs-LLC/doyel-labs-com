@@ -1,5 +1,6 @@
+import { endpoint, handleJourney, register, validCode } from "./journeys";
 import type { AnalyticsPreset } from "../../src/lib/analytics-contract";
-import { isClip, isReplay, lifetime, replayLimit, type Replay, type ReplayReport } from "../../src/lib/replays";
+import { isDestination, isClip, isReplay, lifetime, replayLimit, type Replay, type ReplayReport } from "../../src/lib/replays";
 import { AnalyticsError, errorResponse, jsonResponse, privateHeaders, readBoundedJson } from "./http";
 import { checkCollection } from "./ingest";
 import { coarseLocation, locationReadConfig, type EdgeLocation, type LocationEnv } from "./location";
@@ -32,13 +33,18 @@ function platform(request: Request): Pick<Replay, "device" | "os"> {
 
 export async function handleReplay(request: Request, env: LocationEnv, cf?: EdgeLocation) {
   try {
+    if (new URL(request.url).pathname===endpoint) return handleJourney(request,env);
     const denied = checkCollection(request, "/api/analytics/replay",
       env.LOCATION_ANALYTICS_ENABLED === "true" && env.ANALYTICS_ENABLED === "true");
     if (denied) return denied;
     const invalid = () => new AnalyticsError("invalid_request", 400, "Invalid replay.");
     if (request.headers.get("Sec-Fetch-Site") !== "same-origin" || !request.body ||
         Number(request.headers.get("Content-Length")) > maxBytes) throw invalid();
-    const clip = await readBoundedJson(new Response(request.body), maxBytes).catch(() => { throw invalid(); });
+    const payload:unknown = await readBoundedJson(new Response(request.body), maxBytes).catch(() => { throw invalid(); });
+    const link = payload && typeof payload==="object" && "handoff" in payload ? payload : null;
+    if (link && (!("clip" in link) || !("consent" in link) || link.consent!=="journey-v1" ||
+        Object.keys(link).length!==3 || !validCode(link.handoff))) throw invalid();
+    const clip=link && "clip" in link ? link.clip : payload;
     const { db, kv } = storage(env);
     const hour = Math.floor(Date.now() / hourMs);
     // Consent handshake checks the operator switch and server-side privacy
@@ -52,6 +58,8 @@ export async function handleReplay(request: Request, env: LocationEnv, cf?: Edge
         jsonResponse({status:"unavailable"},429);
     }
     if (!isClip(clip)) throw invalid();
+    const product=clip.frames.at(-1)?.[5];
+    if(link && !isDestination(product)) throw invalid();
     const { country, region } = coarseLocation(cf);
     const record: Replay = { hour, country,
       region: /^[\p{L}\p{M} .’'-]{1,80}$/u.test(region) ? region : "?",
@@ -64,8 +72,9 @@ export async function handleReplay(request: Request, env: LocationEnv, cf?: Edge
       .bind(hour, hour, hour, hour).first();
     if (!allowed) return jsonResponse({status:"unavailable"}, 429);
     // Newest hour first in a prefix-only listing. Never return a storage key.
-    const key = namespace + String(999999 - hour).padStart(6, "0") + ":" + crypto.randomUUID();
+    const key = namespace + String(999999 - hour).padStart(6, "0") + ":" + crypto.randomUUID() + (link?":j":"");
     await kv.put(key, JSON.stringify(record), { expirationTtl: lifetime });
+    if(link && validCode(link.handoff) && isDestination(product)) await register(db,product,link.handoff,key);
     return jsonResponse({ status: "accepted" }, 202);
   } catch (error) {
     return errorResponse(error);
@@ -80,7 +89,7 @@ export async function loadReplays(env: LocationEnv, period: AnalyticsPreset, now
   const from = Math.max(Date.parse(dateWindow(period, now).from), now.getTime() - lifetime * 1000);
   const listing = await kv.list({ prefix: namespace, limit: replayLimit + 1 });
   const keys = listing.keys.filter(({name}) => {
-    if (!/^replay:v1:\d{6}:[0-9a-f-]{36}$/.test(name)) return false;
+    if (!/^replay:v1:\d{6}:[0-9a-f-]{36}(?::j)?$/.test(name)) return false;
     const time = (999999 - Number(name.split(":")[2])) * hourMs;
     return time >= from && time <= now.getTime();
   });
@@ -90,6 +99,13 @@ export async function loadReplays(env: LocationEnv, period: AnalyticsPreset, now
     if (raw.length > maxBytes + 512) throw unavailable();
     const row: unknown = JSON.parse(raw);
     if (!isReplay(row) || row.hour !== 999999 - Number(name.split(":")[2])) throw unavailable();
+    if (name.endsWith(":j")) {
+      const tail=await kv.get("linked:"+name);
+      if (tail && tail.length<=20480) {
+        const paired={...row,steps:JSON.parse(tail)};
+        if (isReplay(paired)) return paired;
+      }
+    }
     return row;
   }));
   return { enabled: gate.enabled === 1 && env.LOCATION_ANALYTICS_ENABLED === "true",

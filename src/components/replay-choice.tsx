@@ -6,7 +6,7 @@ import { analytics, ANALYTICS_ORIGIN } from "@/lib/analytics-config";
 import { locationAnalyticsEnabled } from "@/lib/location-config";
 import { products } from "@/lib/products";
 import { sectionSelectors } from "@/lib/replay-sections";
-import { isClip, maxFrames, maxTicks, type Box, type Clip, type Frame, type ReplayPage } from "@/lib/replays";
+import { isDestination, isClip, maxFrames, maxTicks, type Box, type Clip, type Frame, type ReplayPage } from "@/lib/replays";
 
 const sensitive = 'form, input, textarea, select, iframe, [contenteditable], [role="textbox"], [role="dialog"], dialog[open]';
 const blocked = () => navigator.doNotTrack === "1" ||
@@ -31,7 +31,7 @@ function layout(height: number): Box[] {
 }
 
 type Phase = "off" | "invite" | "checking" | "unavailable" | "active" | "discarded" | "sending" | "sent" | "failed";
-function begin(page: ReplayPage, phase: (next: Phase) => void) {
+function begin(page: ReplayPage, linked:boolean, phase: (next: Phase) => void) {
   const start = performance.now();
   const width = innerWidth;
   const height = document.documentElement.scrollHeight;
@@ -43,7 +43,7 @@ function begin(page: ReplayPage, phase: (next: Phase) => void) {
   const controller = new AbortController();
   const options = { capture: true, passive: true, signal: controller.signal };
   const unsafe = () => eligible() !== page || !!document.querySelector(sensitive);
-  function finish(save: boolean) {
+  function finish(save: boolean,handoff?:string) {
     if (controller.signal.aborted) return;
     controller.abort();
     observer.disconnect();
@@ -58,7 +58,7 @@ function begin(page: ReplayPage, phase: (next: Phase) => void) {
     void fetch("/api/analytics/replay/", {
       method:"POST", credentials:"omit", mode:"same-origin", cache:"no-store", redirect:"error",
       referrerPolicy:"no-referrer", keepalive:true, headers:{"Content-Type":"application/json"},
-      body:JSON.stringify(clip),
+      body:JSON.stringify(handoff?{consent:"journey-v1",handoff,clip}:clip),
     }).then(response => phase(response.status === 202 ? "sent" : "failed")).catch(() => phase("failed"));
     frames.length = 0;
   }
@@ -87,6 +87,18 @@ function begin(page: ReplayPage, phase: (next: Phase) => void) {
       const product = link ? products.find(p => p.url === link.origin)?.key ?? null : null;
       frames.push([time,click ? "click" : "move",clamp(event.clientX / innerWidth * 100,100),
         clamp(event.clientY / innerHeight * 100,100),scroll(),product]);
+      // Only an ordinary link activation may carry a one-use handoff.
+      // Never decorate links at rest, copied links or a page-only replay.
+      if (linked && isDestination(product) && link && event.type==="click" && event.button===0 &&
+          !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey &&
+          link.pathname==="/" && !link.search && !link.hash && link.target==="_blank") {
+        const href=link.href;
+        const code=crypto.randomUUID();
+        link.hash="dl-visit="+code;
+        setTimeout(()=>{if(link.hash==="#dl-visit="+code) link.href=href;},0);
+        finish(true,code);
+        return;
+      }
     } else return;
     sampled = time;
     if (frames.length >= maxFrames || time >= maxTicks) finish(true);
@@ -107,7 +119,7 @@ export function ReplayChoice() {
     if (eligible() && window.CSS.supports("selector(:has(*))")) setPhase("invite");
     return () => { pending.current?.abort(); stop.current?.(false); stop.current = null; };
   }, []);
-  async function accept() {
+  async function accept(linked=false) {
     if (pending.current) return;
     const page = eligible();
     if (!page || document.hidden) return;
@@ -129,7 +141,7 @@ export function ReplayChoice() {
         return;
       }
       setPhase("active");
-      stop.current = begin(page, setPhase);
+      stop.current = begin(page, linked, setPhase);
     } catch {
       setPhase("unavailable");
     } finally {
@@ -159,10 +171,12 @@ export function ReplayChoice() {
       <p>This is optional. For up to five minutes on this page, Doyel Labs can map pointer movement, clicks, product links and scrolling to improve the site.</p>
       <p>Only the owner can review this activity and click heatmaps over a copy of our public page. Cloudflare stores the replay with device type, operating system and approximate country and region for up to 14 days. No screen images, page text, typing, form data or audio.</p>
       <p>It sends when you choose Stop &amp; send, hide or close the tab, resize it substantially or reach five minutes or 360 samples. Choose <strong>Discard</strong> before then to cancel. Opening a contact form discards it. Internal navigation can also discard it.</p>
+      <p><strong>Optional for adults.</strong> Choose “Allow linked visit” to confirm you’re 18 or older and send this replay when you click through to RouteWage, ConnectionLoop or BAI Desk. A one-use code lets you share up to five more minutes on that public site. We ask there again. Declining there keeps your first replay separate. No apps, forms or purchases are recorded.</p>
       <a className="text-accentInk underline" href="/legal/privacy/">Privacy policy</a>
       <div className="mt-5 flex flex-wrap gap-3">
         <button onClick={() => { dialog.current?.close(); setPhase("off"); }}>No thanks</button>
         <button onClick={event => { if (event.isTrusted) { dialog.current?.close(); void accept(); } }}>Allow this replay</button>
+        <button onClick={event => { if (event.isTrusted) { dialog.current?.close(); void accept(true); } }}>Allow linked visit</button>
       </div>
     </dialog>
   </div>;

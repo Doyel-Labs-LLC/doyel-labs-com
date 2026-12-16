@@ -252,3 +252,12 @@ html:has(.replay-expanded[open]) { overflow:hidden; }
   .reports .product-places .facets { grid-template-columns: minmax(0,1fr); }
   .reports .place-switch button { padding: 5px 10px; font-size: 14px; }
 }
+
+.reports .journey-report {margin:18px 0;}
+.reports .journey-report .note {max-width:88ch; margin:10px 0 16px;}
+.reports .journey-products {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr)); gap:14px;}
+.reports .journey-products section {border-top:2px solid var(--accent); padding-top:10px; font-size:14px; line-height:1.9;}
+.reports .journey-products h4 {font-weight:600; font-size:17px; margin-bottom:4px;}
+.reports .journey-path {display:flex; gap:6px; flex-wrap:wrap; margin:12px 0; max-height:104px; overflow:auto; padding:3px;}
+.reports :is(.journey-path,.journey-report) [aria-pressed=true] {background:var(--ink);color:white;}
+.reports .replay-expanded:has(.journey-path) .replay-stage {max-height:none;}

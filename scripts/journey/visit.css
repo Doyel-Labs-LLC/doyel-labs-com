@@ -1,0 +1,14 @@
+.dl-visit {
+  box-sizing:border-box; position:fixed; z-index:9999; left:50%; transform:translateX(-50%);
+  bottom:max(14px,env(safe-area-inset-bottom)); width:max-content; max-width:min(94vw,570px);
+  max-height:65dvh; overflow:auto; padding:14px 18px; border-radius:15px;
+  border:1px solid #ffffff42; box-shadow:0 6px 40px #00131948;
+  background:#112f33; color:#fffaf2; display:flex; flex-wrap:wrap; align-items:center;
+  gap:10px; font:500 14px/1.55 system-ui,sans-serif; text-align:left;
+}
+.dl-visit span { color:inherit; font:inherit; }
+.dl-visit a { color:#ffcf8b; text-decoration:underline; margin-right:auto; }
+.dl-visit button { color:inherit; border:1px solid #fffaf299; background:transparent; font:inherit;
+  font-weight:600; border-radius:9px; padding:8px 12px; min-height:44px; cursor:pointer; }
+.dl-visit :is(button,a):focus-visible { outline:3px solid #ffcf8b; outline-offset:2px; }
+.dl-visit button:hover { background:#ffffff18; }

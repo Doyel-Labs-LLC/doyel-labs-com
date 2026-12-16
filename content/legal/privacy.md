@@ -1,6 +1,6 @@
 ---
 kind: privacy
-version: 2026-12-15
+version: 2026-12-16
 title: Privacy Policy
 under_review: true
 ---
@@ -97,12 +97,34 @@ may retain deleted totals for up to 30 additional days.
 
 **You decide each time.** On the homepage and Work page, you can choose
 **Help improve this page** near the product catalog. Opening that invitation does
-not start a replay. Only **Allow this replay** requests one, for that page only. Your browser
+not start a replay. Choose **Allow this replay** to share just this page, or use the separate adult option below. Your browser
 first checks availability with our server. This check sends no replay or identifier.
 If the check fails, recording stays off.
 You can decline or ignore it and use the site normally. Your choice is not saved
 for another visit. We honor Do Not Track and Global Privacy Control for replays.
 The separate traffic and product counts described above have their own settings.
+
+**Linked visits are optional and for adults only.** If you choose **Allow linked visit**,
+an ordinary click through to RouteWage, ConnectionLoop or BAI Desk sends your
+first replay. A random code travels in the destination link fragment. The site
+removes it and asks again. **Share linked visit** links up to five more minutes
+of public website activity to the first replay. Declining, ignoring or discarding
+there leaves the first replay separate. You can always visit without sharing.
+
+Only the homepage of each participating product site is eligible, plus the
+RouteWage pricing, how it works, compliance and about pages. We include at most
+eight product pages and 360 samples across that part of the visit. A click
+to open an access form ends and sends that part before the form opens. The
+dashboard can show the order of pages, pricing and access or app link clicks,
+and counts of replays reaching each step. These counts cannot confirm a
+completed sign-up or download. No activity inside the products is included.
+
+The one-use code expires after two minutes. A separate single-use upload code
+expires after five and a half minutes. Cloudflare D1 stores only a hash of the
+active code with the destination, stage, expiry and a random replay reference.
+Uploading consumes the entry. Expired entries cannot be used and are removed
+on the next linked handoff. Backup copies may last up to 30 additional days.
+No code is used to recognize you on a later visit.
 
 **What the owner sees.** The owner sees an approximate reconstruction of movement
 and clicks over a reference image we make from our own public website. The
@@ -116,9 +138,9 @@ Network location can be wrong. Even without names, an unusual combination of
 activity and location could distinguish a visit.
 
 **What stays out.** Replay does not capture screenshots, video, audio, camera
-images, page text, typed keys, form fields, query strings or other sites.
-We exclude the contact page, private dashboard and all other pages. Opening the
-contact form discards an active replay. We do not store IP addresses, raw browser
+images, page text, typed keys, form fields, query strings or unrelated sites.
+We exclude the contact page, private dashboard, Doxie Drop website and all pages outside the list above. Opening the
+Doyel Labs contact form discards an active replay. We do not store IP addresses, raw browser
 headers, precise coordinates or city names in replay records. We use no replay
 cookies, persistent visitor IDs, advertising integrations or third-party replay
 scripts. We do not connect replays to contact inquiries.

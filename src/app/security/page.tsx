@@ -153,7 +153,7 @@ export default function Security() {
             <Grid3>
               <Card title="Optional page feedback">
                 {locationAnalyticsEnabled
-                  ? "On Home and Work, you can opt in to a replay of clicks, scrolling and pointer movement shown over our own copy of the public page. Discard it before upload at any time. No screen images, typing or forms are recorded. Replays expire after 14 days."
+                  ? "On Home and Work, you can opt in to a replay of clicks, scrolling and pointer movement shown over our own copy of the public page. Adults may also link public visits to RouteWage, ConnectionLoop or BAI Desk with a separate choice on each site. Discard each part before upload. No screen images, typing or forms are recorded. Replays expire after 14 days."
                   : "Page replays are disabled in this build."}
               </Card>
               <Card title="No ad pixels or retargeting">

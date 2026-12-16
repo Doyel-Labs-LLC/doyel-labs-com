@@ -1,4 +1,6 @@
-import art from "./replay-art.json";
+import studio from "./replay-art.json";
+import product from "./journey-art.json";
+const art = {...studio,...product};
 import { zones, type Box, type Clip, type Frame, type Replay } from "./replays";
 
 export interface Backdrop {
@@ -11,14 +13,17 @@ export interface Backdrop {
 
 // Stored section rectangles identify the responsive layout without recording
 // screen dimensions. Only bundled artwork can supply a file name.
-export function backdropFor(clip: Clip): Backdrop {
+export function backdropFor(clip: Clip,device?:Replay['device']): Backdrop {
   const layouts = art[clip.page] as Backdrop[];
   function distance(layout: Backdrop) {
     return clip.boxes.reduce((sum, [key,x,y,w,h]) => {
       const dest = layout.boxes.find(b => b[0] === key);
       return dest ? sum + Math.abs(x-dest[1]) + Math.abs(w-dest[3]) +
         Math.abs(y-dest[2]) + Math.abs(h-dest[4]) : sum;
-    },0);
+    },device && clip.page in product && (
+      device==="Desktop" ? layout.width<1024 : device==="Mobile" ? layout.width>=768 :
+      layout.width<768 || layout.width>=1024
+    ) ? 100 : 0);
   }
   return layouts.reduce((best,item) => distance(item) < distance(best) ? item : best);
 }
@@ -32,7 +37,7 @@ export function project(clip:Clip, layout:Backdrop, frame:Frame) {
   const origin = frame[4]*(1000-clip.view)/1000;
   const y = origin + frame[3]*clip.view/100;
   const header = layout.header/layout.height*1000;
-  if (y-origin < header) return {x:x/10, y:(y-origin)/10};
+  if (header && y-origin < header) return {x:x/10, y:(y-origin)/10};
   const box = clip.boxes.find(([,l,t,w,h]) => x>=l && x<=l+w && y>=t && y<=t+h);
   const target = box && layout.boxes.find(b=>b[0]===box[0]);
   if (!box || !target) return {x:x/10,y:y/10};

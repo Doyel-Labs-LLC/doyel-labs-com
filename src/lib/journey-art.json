@@ -1,0 +1,478 @@
+{
+  "wage": [
+    {
+      "file": "wage-390-16d08804ba.webp",
+      "width": 390,
+      "height": 6512,
+      "boxes": [
+        [
+          "hero",
+          0,
+          11,
+          1000,
+          226
+        ],
+        [
+          "footer",
+          0,
+          903,
+          1000,
+          97
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "wage-820-eb6d081325.webp",
+      "width": 820,
+      "height": 6119,
+      "boxes": [
+        [
+          "hero",
+          0,
+          11,
+          1000,
+          231
+        ],
+        [
+          "footer",
+          0,
+          904,
+          1000,
+          96
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "wage-1440-d74f877ddd.webp",
+      "width": 1440,
+      "height": 4414,
+      "boxes": [
+        [
+          "hero",
+          0,
+          16,
+          1000,
+          219
+        ],
+        [
+          "footer",
+          0,
+          896,
+          1000,
+          104
+        ]
+      ],
+      "header": 0
+    }
+  ],
+  "pricing": [
+    {
+      "file": "pricing-390-b7abd9afd3.webp",
+      "width": 390,
+      "height": 1639,
+      "boxes": [
+        [
+          "hero",
+          46,
+          309,
+          909,
+          235
+        ],
+        [
+          "footer",
+          0,
+          613,
+          1000,
+          387
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "pricing-820-a96dea6168.webp",
+      "width": 820,
+      "height": 1422,
+      "boxes": [
+        [
+          "hero",
+          35,
+          324,
+          898,
+          184
+        ],
+        [
+          "footer",
+          0,
+          587,
+          1000,
+          414
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "pricing-1440-827da9709e.webp",
+      "width": 1440,
+      "height": 1285,
+      "boxes": [
+        [
+          "hero",
+          106,
+          351,
+          511,
+          204
+        ],
+        [
+          "footer",
+          0,
+          642,
+          1000,
+          358
+        ]
+      ],
+      "header": 0
+    }
+  ],
+  "how": [
+    {
+      "file": "how-390-4d1cdeecd9.webp",
+      "width": 390,
+      "height": 4505,
+      "boxes": [
+        [
+          "hero",
+          0,
+          746,
+          1000,
+          113
+        ],
+        [
+          "footer",
+          0,
+          859,
+          1000,
+          141
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "how-820-d2d0824fac.webp",
+      "width": 820,
+      "height": 4484,
+      "boxes": [
+        [
+          "hero",
+          0,
+          753,
+          1000,
+          116
+        ],
+        [
+          "footer",
+          0,
+          869,
+          1000,
+          131
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "how-1440-e1ebe6b6fd.webp",
+      "width": 1440,
+      "height": 3533,
+      "boxes": [
+        [
+          "hero",
+          0,
+          726,
+          1000,
+          144
+        ],
+        [
+          "footer",
+          0,
+          870,
+          1000,
+          130
+        ]
+      ],
+      "header": 0
+    }
+  ],
+  "about": [
+    {
+      "file": "about-390-4f68e4dbe9.webp",
+      "width": 390,
+      "height": 2631,
+      "boxes": [
+        [
+          "hero",
+          46,
+          185,
+          909,
+          227
+        ],
+        [
+          "footer",
+          0,
+          759,
+          1000,
+          241
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "about-820-6eb2151804.webp",
+      "width": 820,
+      "height": 2266,
+      "boxes": [
+        [
+          "hero",
+          35,
+          188,
+          898,
+          158
+        ],
+        [
+          "footer",
+          0,
+          741,
+          1000,
+          260
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "about-1440-b5696c0aee.webp",
+      "width": 1440,
+      "height": 2166,
+      "boxes": [
+        [
+          "hero",
+          106,
+          215,
+          511,
+          165
+        ],
+        [
+          "footer",
+          0,
+          788,
+          1000,
+          213
+        ]
+      ],
+      "header": 0
+    }
+  ],
+  "compliance": [
+    {
+      "file": "compliance-390-7457642318.webp",
+      "width": 390,
+      "height": 5955,
+      "boxes": [
+        [
+          "hero",
+          46,
+          129,
+          909,
+          333
+        ],
+        [
+          "footer",
+          0,
+          894,
+          1000,
+          106
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "compliance-820-4ae00658af.webp",
+      "width": 820,
+      "height": 5028,
+      "boxes": [
+        [
+          "hero",
+          35,
+          125,
+          898,
+          248
+        ],
+        [
+          "footer",
+          0,
+          883,
+          1000,
+          117
+        ]
+      ],
+      "header": 0
+    },
+    {
+      "file": "compliance-1440-b12549cd7b.webp",
+      "width": 1440,
+      "height": 4844,
+      "boxes": [
+        [
+          "hero",
+          106,
+          121,
+          511,
+          258
+        ],
+        [
+          "footer",
+          0,
+          905,
+          1000,
+          95
+        ]
+      ],
+      "header": 0
+    }
+  ],
+  "loop": [
+    {
+      "file": "loop-390-d55d730f0f.webp",
+      "width": 390,
+      "height": 10198,
+      "boxes": [
+        [
+          "hero",
+          0,
+          0,
+          1000,
+          86
+        ],
+        [
+          "footer",
+          0,
+          973,
+          1000,
+          27
+        ]
+      ],
+      "header": 71
+    },
+    {
+      "file": "loop-820-83486d8f2b.webp",
+      "width": 820,
+      "height": 10725,
+      "boxes": [
+        [
+          "hero",
+          0,
+          0,
+          1000,
+          102
+        ],
+        [
+          "footer",
+          0,
+          981,
+          1000,
+          19
+        ]
+      ],
+      "header": 71
+    },
+    {
+      "file": "loop-1440-171120b175.webp",
+      "width": 1440,
+      "height": 9439,
+      "boxes": [
+        [
+          "hero",
+          0,
+          0,
+          1000,
+          86
+        ],
+        [
+          "footer",
+          0,
+          979,
+          1000,
+          21
+        ]
+      ],
+      "header": 83
+    }
+  ],
+  "desk": [
+    {
+      "file": "desk-390-0f4e1a2239.webp",
+      "width": 390,
+      "height": 12174,
+      "boxes": [
+        [
+          "hero",
+          0,
+          0,
+          1000,
+          108
+        ],
+        [
+          "footer",
+          0,
+          975,
+          1000,
+          25
+        ]
+      ],
+      "header": 92
+    },
+    {
+      "file": "desk-820-18933e7f77.webp",
+      "width": 820,
+      "height": 9307,
+      "boxes": [
+        [
+          "hero",
+          0,
+          0,
+          1000,
+          138
+        ],
+        [
+          "footer",
+          0,
+          971,
+          1000,
+          29
+        ]
+      ],
+      "header": 92
+    },
+    {
+      "file": "desk-1440-2ba27ecca2.webp",
+      "width": 1440,
+      "height": 8985,
+      "boxes": [
+        [
+          "hero",
+          0,
+          0,
+          1000,
+          94
+        ],
+        [
+          "footer",
+          0,
+          969,
+          1000,
+          31
+        ]
+      ],
+      "header": 92
+    }
+  ]
+}
