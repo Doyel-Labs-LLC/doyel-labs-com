@@ -27,6 +27,38 @@ async function intercept(page: Page, locations: unknown = location, provider: un
   });
 }
 
+test("product clicks rank by count, follow the main date range, clear on hide and fail independently", async ({page}) => {
+  await intercept(page);
+  await page.route("**/api/admin/analytics/products/**", route => {
+    const period = new URL(route.request().url()).searchParams.get("period");
+    if (period === "24h") return route.fulfill({ status: 503, json: { status: "unavailable" } });
+    return route.fulfill({json: {
+      from: window.from, to: window.to, period, collectionEnabled: true,
+      rows: ["doxiedrop","routewage","connectionloop","bai"].map((product, i) => ({
+        product, clicks: period === "30d" ? 0 : [2, 6, 0, 2][i], capped: false,
+      })),
+    }});
+  });
+  await page.goto("/admin/analytics/");
+  const panel = page.getByRole("region", { name: "Product clicks" });
+  await expect(panel.getByRole("row").nth(1)).toHaveText(/RouteWage660%/);
+  await expect(panel.getByRole("row").last()).toHaveText(/Total10100%/);
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 840 });
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.screenshot({path: "test-results/clicks-" + width + ".png"});
+  }
+  const select = page.getByLabel("Date range (UTC)", {exact:true});
+  await select.selectOption("24h");
+  await expect(panel.getByText(/Product totals are unavailable/)).toBeVisible();
+  await expect(panel.getByRole("table")).toHaveCount(0);
+  await expect(page.getByRole("heading",{name:"Page views",exact:true})).toBeVisible();
+  await select.selectOption("30d");
+  await expect(panel.getByText(/No clicks recorded/)).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect(panel).toHaveCount(0);
+});
+
 test("locations are responsive, explicitly approximate, unknown-aware and honest about caps and launch coverage", async ({ page }) => {
   await intercept(page);
   await page.goto("/admin/analytics/");

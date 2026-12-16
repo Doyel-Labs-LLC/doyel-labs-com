@@ -1,6 +1,6 @@
 ---
 kind: privacy
-version: 2026-09-27
+version: 2026-12-15
 title: Privacy Policy
 under_review: true
 ---
@@ -68,8 +68,8 @@ request from its own network data; we never ask for GPS, a postal address, or co
 VPNs and mobile networks can mislocate activity, and missing locations are grouped as
 unknown.
 
-Our Cloudflare D1 database stores only hourly country/region/city counters, a daily
-admission total, and the hour collection first received data. It never stores raw events,
+The location tables in our Cloudflare D1 database store only hourly country/region/city counters, a daily
+admission total, and the hour collection first received data. These tables never store raw events,
 IP addresses, paths, referrers, user agents, visitor IDs, cookies, fingerprints, or
 per-person profiles. These are page views, not unique visitors.
 
@@ -78,6 +78,16 @@ stops after 5,000 accepted page views per UTC day, and does not run on preview o
 development hostnames. Hourly aggregates are retained for about 31 days and cleaned up
 hourly. Cloudflare D1's built-in backups may retain deleted aggregates for up to
 30 additional days.
+
+### Product link clicks
+
+When you follow a link to one of our four products, your browser sends only the
+product identifier to our website, without cookies or a referrer. We use these
+counts to understand interest in each product. We honor Global Privacy Control
+and Do Not Track for this measurement. We keep separate hourly totals by product
+in Cloudflare D1. We do not tie clicks to people, city counts or contact details.
+We remove totals older than 31 days on the next recorded click. Cloudflare backups
+may retain deleted totals for up to 30 additional days.
 <!-- /location -->
 
 <!-- location:disabled -->

@@ -1,3 +1,4 @@
+import { loadClicks } from "./product-clicks";
 import { requireOwner } from "./access";
 import { adminAssets } from "./admin-assets.generated";
 import { AnalyticsError, errorResponse, jsonResponse, privateHeaders } from "./http";
@@ -14,17 +15,19 @@ export async function handleAdmin(request: Request, env: LocationEnv): Promise<R
     }
     const url = new URL(request.url);
     const locations = ["/api/admin/analytics/locations", "/api/admin/analytics/locations/"].includes(url.pathname);
-    if (locations || url.pathname === "/api/admin/analytics" || url.pathname === "/api/admin/analytics/") {
+    const clicks = ["/api/admin/analytics/products", "/api/admin/analytics/products/"].includes(url.pathname);
+    if (locations || clicks || url.pathname === "/api/admin/analytics" || url.pathname === "/api/admin/analytics/") {
       const origin = request.headers.get("Origin");
       if ((origin && origin !== url.origin) || request.headers.get("Sec-Fetch-Site") === "cross-site") {
         throw new AnalyticsError("forbidden", 403, "Cross-site analytics requests are not allowed.");
       }
       const preset = parsePreset(url);
       if (request.method === "HEAD") {
-        if (locations) locationReadConfig(env);
+        if (locations || clicks) locationReadConfig(env);
         else providerConfig(env);
         return new Response(null, { headers: privateHeaders() });
       }
+      if (clicks) return jsonResponse(await loadClicks(env, preset));
       return jsonResponse(locations ? await loadLocationReport(env, preset) : await loadReport(env, preset));
     }
     if (["/admin", "/admin/", "/admin/analytics"].includes(url.pathname)) {

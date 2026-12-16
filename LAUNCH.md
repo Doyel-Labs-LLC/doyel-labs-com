@@ -29,6 +29,18 @@ list. The important ones:
 Rate Limiting binding `RATE_LIMITER` (5 per 300 s) or the KV binding
 `CONTACT_KV`.
 
+## Product click counts
+
+Product clicks use the same public and runtime collection switches as location counts.
+For a new environment, apply `migrations/location/0002_product_clicks.sql` to
+`LOCATION_DB` before deploying. The table is separate from location reports. Each
+UTC hour accepts up to 250 clicks per product. The next click removes buckets older
+than 31 days. Product keys must match the database constraint in future migrations.
+
+Check **Product clicks** under the owner dashboard's main date selector. The
+report uses the same date range and Refresh button as website traffic. Test clicks
+against the local intercepted collector to keep production figures accurate.
+
 ## After every deploy (2 minutes)
 
 - https://doyel-labs.com/ loads and looks right on your phone.

@@ -7,6 +7,7 @@ import { exportJWK, generateKeyPair, SignJWT, type JWTPayload } from "jose";
 import { convertV4MiniflareOptions, Miniflare } from "miniflare";
 import { configuredEnv, reportFixture, schemaFixture } from "./fixtures";
 import { dateWindow } from "../../server/analytics/provider";
+import { isClickReport } from "../../src/lib/product-clicks";
 import { isLocationReport } from "../../src/lib/location-contract";
 
 const origin = "https://doyel-labs.com";
@@ -97,6 +98,68 @@ async function runtime(t: TestContext, options: {
       mf.dispatchFetch(url, { headers: { "Cf-Access-Jwt-Assertion": jwt ?? await token(), ...headers } }),
   };
 }
+
+const clickUrl = origin + "/api/analytics/product-click/";
+const productsUrl = origin + "/api/admin/analytics/products/";
+const clickSchema = () => readFile("migrations/location/0002_product_clicks.sql", "utf8");
+
+test("clicks are isolated, atomic hourly counts with bounded retention and owner-only reports", async t => {
+  const h = await runtime(t);
+  const db = h.db!;
+  await db.prepare(await clickSchema()).run();
+  const cols = await db.prepare("PRAGMA table_info(product_click_hourly)").all();
+  assert.deepEqual(cols.results.map(row => row.name), ["bucket_hour", "product", "clicks"]);
+  const seed = db.prepare("INSERT INTO product_click_hourly VALUES (?, ?, ?)");
+  await seed.bind(hour() - 32 * 86400, "bai", 40).run();
+  await seed.bind(hour() - 8 * 86400, "routewage", 7).run();
+  await seed.bind(hour() - 2 * 86400, "connectionloop", 3).run();
+  const post = (key: string) => h.post({url: clickUrl, body: JSON.stringify({ product: key })});
+  for (const r of await Promise.all(Array.from({length: 5}, () => post("doxiedrop")))) {
+    assert.equal(r.status, 202);
+    assert.deepEqual(await r.json(), { status: "accepted" });
+    assert.equal(r.headers.get("Access-Control-Allow-Origin"), null);
+  }
+  assert.equal(await db.prepare("SELECT * FROM product_click_hourly WHERE product='bai'").first(), null);
+  assert.equal(await db.prepare("SELECT * FROM location_hourly").first(), null);
+  for (const period of ["24h", "7d", "30d"] as const) {
+    const response = await h.read(await token(), productsUrl + "?period=" + period);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("Cache-Control")!, /no-store/);
+    const report = await response.json();
+    assert.ok(isClickReport(report, period));
+    assert.deepEqual(Object.fromEntries(report.rows.map(r => [r.product, r.clicks])), {
+      doxiedrop: 5, bai: 0, routewage: period === "30d" ? 7 : 0, connectionloop: period === "24h" ? 0 : 3,
+    });
+  }
+  await seed.bind(hour(), "bai", 249).run();
+  assert.equal((await post("bai")).status, 202);
+  assert.equal((await post("bai")).status, 429);
+  assert.equal((await post("routewage")).status, 202);
+  const capped = await (await h.read(await token(), productsUrl)).json();
+  assert.ok(isClickReport(capped, "7d"));
+  assert.equal(capped.rows.find(r => r.product === "bai")?.capped, true);
+  assert.equal((await h.read("", productsUrl)).status, 401);
+  assert.equal((await h.read(await token({ email: "other@example.test" }), productsUrl)).status, 403);
+  assert.equal((await h.read(await token(), productsUrl, { Origin: "https://example.test" })).status, 403);
+  assert.equal((await h.read(await token(), productsUrl + "?period=year")).status, 400);
+});
+
+test("public click intake rejects invalid data, alternate origins, prefetch and privacy opt-outs", async t => {
+  const h = await runtime(t);
+  await h.db!.prepare(await clickSchema()).run();
+  const url = clickUrl;
+  const body = '{"product":"routewage"}';
+  for (const value of ["{}", '{"product":"other"}', '{"product":"bai","city":"Casper"}', " ".repeat(512) + body]) {
+    assert.equal((await h.post({ url, body: value })).status, 400);
+  }
+  for (const headers of [{ DNT: "1" }, { "Sec-GPC": "1" }]) {
+    assert.equal((await h.post({ url, body, headers })).status, 503);
+  }
+  assert.equal((await h.post({ url, body, headers: { Origin: "https://example.test" } })).status, 403);
+  assert.equal((await h.post({ url, body, headers: { Purpose: "prefetch" } })).status, 400);
+  assert.equal((await h.post({ url, method: "GET" })).status, 405);
+  assert.equal(await h.db!.prepare("SELECT * FROM product_click_hourly").first(), null);
+});
 
 test("native D1 stores hourly aggregates only; repeated UPSERT and new geographic buckets spend one admission each", async (t) => {
   const h = await runtime(t);

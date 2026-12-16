@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AnalyticsFailureCode, AnalyticsPreset, AnalyticsReport, BreakdownKey } from "@/lib/analytics-contract";
 import { isAnalyticsReport } from "@/lib/analytics-contract";
+import { ProductDashboard } from "./product-dashboard";
 import { LocationDashboard } from "./location-dashboard";
 
 type State =
@@ -35,6 +36,7 @@ const control = "min-h-11 rounded-md border border-line2 bg-surface px-4 py-2 te
 export function AnalyticsDashboard() {
   const [preset, setPreset] = useState<AnalyticsPreset>("7d");
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [revision, setRevision] = useState(0);
   const [cooldown, setCooldown] = useState(false);
   const active = useRef<AbortController | null>(null);
   const cooling = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -118,7 +120,7 @@ export function AnalyticsDashboard() {
             <option value="30d">Last 30 days</option>
           </select>
         </div>
-        <button className={control} disabled={state.kind === "loading" || cooldown} onClick={() => void load()}>
+        <button className={control} disabled={state.kind === "loading" || cooldown} onClick={() => { setRevision(value => value + 1); void load(); }}>
           {state.kind === "loading" ? "Loading..." : cooldown ? "Please wait..." : "Refresh"}
         </button>
       </div>
@@ -153,6 +155,11 @@ export function AnalyticsDashboard() {
               ? "Sampled estimates. Counts are scaled by the provider; totals and breakdowns may differ."
               : "No sampling reported for these results. Blocked or missing beacons can still undercount activity."}
           </p>
+        </>
+      )}
+      {state.kind !== "paused" && <ProductDashboard key={`${preset}-${revision}`} period={preset} />}
+      {report?.status === "ready" && (
+        <>
           <section className="mb-7 rounded-lg border border-line2 bg-surface p-5 sm:p-6">
             <h2 className="mb-5 text-xl font-medium">{report.granularity === "hour" ? "Hourly" : "Daily"} trend</h2>
             <div className="flex h-28 items-end gap-1" aria-hidden="true">

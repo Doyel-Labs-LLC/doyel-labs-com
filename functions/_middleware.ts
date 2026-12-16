@@ -1,3 +1,4 @@
+import { handleProductClick } from "../server/analytics/product-clicks";
 import { handleAdmin } from "../server/analytics/handler";
 import { handleLocationIngest, type LocationEnv } from "../server/analytics/location";
 
@@ -8,6 +9,9 @@ export const onRequest: PagesFunction<LocationEnv> = async (context) => {
   }
   if (path.startsWith("/api/analytics/location")) {
     return handleLocationIngest(context.request, context.env, context.request.cf);
+  }
+  if (path.startsWith("/api/analytics/product-click")) {
+    return handleProductClick(context.request, context.env);
   }
   return context.next();
 };

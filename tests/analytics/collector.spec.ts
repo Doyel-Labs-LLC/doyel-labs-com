@@ -31,10 +31,15 @@ test.afterEach(async ({ page }) => { await settleCollectors(page); });
 async function mockSite(page: Page) {
   const beacons: string[] = [];
   const vendorRequests: string[] = [];
+  const clicks: { body: string; headers: Record<string, string> }[] = [];
   const locations: { body: string; headers: Record<string, string> }[] = [];
   await page.route("**/*", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    if (url.pathname === "/api/analytics/product-click/") {
+      clicks.push({ body: request.postData() ?? "", headers: await request.allHeaders() });
+      return route.fulfill({ status: 202, json: { status: "accepted" } });
+    }
     if (url.pathname === "/api/analytics/location/") {
       locations.push({ body: request.postData() ?? "", headers: request.headers() });
       return route.fulfill({ status: 202, json: { status: "accepted" }, headers: { "Cache-Control": "no-store" } });
@@ -59,7 +64,7 @@ async function mockSite(page: Page) {
     }
     return route.abort();
   });
-  return { beacons, vendorRequests, locations };
+  return { beacons, vendorRequests, locations, clicks };
 }
 
 test("only one selected collector loads on canonical public pages and survives public SPA navigation", async ({ page }) => {
@@ -207,18 +212,56 @@ test("location beacon counts published SPA path changes only, with no cookies, r
   expect(await page.evaluate(() => ({ local: localStorage.length, session: sessionStorage.length }))).toEqual({ local: 0, session: 0 });
 });
 
+test("product links count once across placements and never send the URL, referrer or cookies", async ({ page, context }) => {
+  await context.route(/^https:\/\/(doxiedrop\.app|routewage\.com|baidesk\.app|connectionloop\.app)\//,
+    route => route.fulfill({ contentType: "text/html", body: "<p>Product</p>" }));
+  const { clicks } = await mockSite(page);
+  await context.addCookies([{ name: "private", value: "never-send", domain: "doyel-labs.com", path: "/", secure: true }]);
+  await page.goto("https://doyel-labs.com/?private=hidden");
+  await settleCollectors(page);
+  await page.locator("#products a").first().hover();
+  expect(clicks).toEqual([]);
+  for (const [selector, key, method] of [
+    ['#products a[href="https://doxiedrop.app"] img', "doxiedrop", "click"],
+    ['#updates a[href*="routewage.com"]', "routewage", "key"],
+    ['footer a[href*="connectionloop.app"]', "connectionloop", "middle"],
+    ['#products a[href="https://baidesk.app"]', "bai", "click"],
+  ]) {
+    const link = page.locator(selector).first();
+    const popup = context.waitForEvent("page");
+    if (method === "key") await link.press("Enter");
+    else await link.click({button: method === "middle" ? "middle" : "left"});
+    const opened = await popup;
+    await opened.waitForLoadState();
+    await opened.close();
+    if (locationAnalyticsEnabled) await expect.poll(() => clicks.at(-1)?.body).toBe(JSON.stringify({ product: key }));
+  }
+  await settleCollectors(page);
+  expect(clicks).toHaveLength(locationAnalyticsEnabled ? 4 : 0);
+  for (const event of clicks) {
+    expect(event.headers.referer).toBeUndefined();
+    expect(event.headers.cookie).toBeUndefined();
+  }
+});
+
 for (const signal of ["globalPrivacyControl", "doNotTrack"]) {
   test(`location collector honors ${signal} while leaving native CF configuration unchanged`, async ({ page }) => {
     await page.addInitScript((property) => {
       Object.defineProperty(navigator, property, { configurable: true, value: property === "globalPrivacyControl" ? true : "1" });
     }, signal);
-    const { locations } = await mockSite(page);
+    const { locations, clicks } = await mockSite(page);
     await page.goto("https://doyel-labs.com/");
+    await settleCollectors(page);
+    await page.context().route("https://doxiedrop.app/**", route => route.fulfill({ body: "Product" }));
+    const popup = page.context().waitForEvent("page");
+    await page.locator('#products a[href="https://doxiedrop.app"]').click();
+    await (await popup).close();
     await openServices(page);
     await websiteLink(page).click();
     await expect(page).toHaveURL("https://doyel-labs.com/websites/");
     await settleCollectors(page);
     expect(locations).toEqual([]);
+    expect(clicks).toEqual([]);
     if (analytics.provider === "cloudflare") await expect(page.locator(`script[src="${beaconScript}"]`)).toHaveCount(1);
   });
 }

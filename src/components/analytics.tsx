@@ -4,6 +4,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { analytics, canCollectAnalytics } from "@/lib/analytics-config";
+import { ProductClicks } from "./product-clicks";
 import { LocationAnalytics } from "./location-analytics";
 
 /**
@@ -21,6 +22,7 @@ export function Analytics() {
     return (
       <>
         <LocationAnalytics />
+        <ProductClicks />
         <Script
           id="cloudflare-web-analytics"
           type="module"
