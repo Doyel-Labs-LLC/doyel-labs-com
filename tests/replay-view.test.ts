@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { existsSync } from "node:fs";
 import art from "../src/lib/replay-art.json";
-import { backdropFor, positionAt, project, timeline, type Backdrop } from "../src/lib/replay-view";
+import { backdropFor, positionAt, project, skipIdleTime, timeline, type Backdrop } from "../src/lib/replay-view";
 import type { Clip } from "../src/lib/replays";
 
 const desktop = art.home.find(a=>a.width===1440) as Backdrop;
@@ -37,4 +37,12 @@ test("heatmap aligns the same product across column counts and keeps sticky navi
   expect(hit.x).toBeCloseTo(50,0);
   expect(hit.y).toBeCloseTo(15,1);
   expect(project(clip,desktop,[100,"click",20,5,700,null])).toEqual({x:20,y:1});
+});
+
+test("idle skipping leaves clicks and the end of the session accessible",()=>{
+  expect(skipIdleTime(clip,9)).toBe(9);
+  expect(skipIdleTime(clip,10)).toBe(10);
+  expect(skipIdleTime(clip,18)).toBe(87);
+  expect(skipIdleTime(clip,89)).toBe(89);
+  expect(skipIdleTime(clip,119)).toBe(119);
 });

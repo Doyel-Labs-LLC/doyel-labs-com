@@ -2,6 +2,12 @@
 
 Choose **Replays → Review replays** in private analytics after setting the date range. Changing dates, refreshing, hiding the tab, closing the library or waiting ten minutes clears the in-memory view. Close replays leaves the stored records intact.
 
+## Reviewing a session
+
+**Expand** gives the page more space and moves the click history alongside it on larger screens. Select a time in the history or use the previous and next click buttons to pause at an event. Gold marks below the timeline show when clicks occurred. **Skip idle time** appears for gaps longer than three seconds. It shortens quiet periods during playback and preserves the original timestamps. Escape returns to the dashboard.
+
+**Click heatmap** combines the filtered sample for the selected page and device. When more than one recording matches, choose **This replay only** to isolate the selected recording. The list ranks up to ten clusters of nearby clicks within the same section. Choose a spot to scroll to it. Multiple spots can belong to the same product. Counts represent clicks, including repeats, and cannot establish unique visitors or conversions.
+
 ## Release and rollback
 
 1. Apply `migrations/location/0004_replay_gate.sql` to the analytics D1 database. It starts disabled on first installation and preserves an existing switch.

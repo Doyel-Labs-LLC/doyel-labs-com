@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { locationAnalyticsEnabled } from "../../src/lib/location-config";
-import { isClip, type Replay } from "../../src/lib/replays";
+import art from "../../src/lib/replay-art.json";
+import { isClip, type Box, type Replay } from "../../src/lib/replays";
 
 test.afterEach(async ({context}) => {
   // Drain local asset responses before Playwright disposes the API request context.
@@ -257,3 +258,63 @@ for (const [slug,width,height] of [["/",1440,940],["/work/",390,844]] as const) 
     await player.screenshot({path:"test-results/heat-"+width+".png"});
   });
 }
+
+test("expanded replay preserves position, highlights events and navigates scoped heatmaps",async ({page})=>{
+  const clip:Replay["clip"] = {
+    ...sample.clip,view:209,duration:198,boxes:art.home.find(a=>a.width===1440)!.boxes as Box[],
+    frames:[[0,"scroll",0,0,0,null],[10,"move",15,70,0,null],[22,"click",20,82,0,null],
+      [45,"scroll",0,0,210,null],[56,"click",27,32,210,"doxiedrop"],[66,"click",27,33,210,"doxiedrop"],
+      [82,"click",68,39,210,"routewage"],[110,"click",70,38,400,"bai"],[132,"click",30,34,400,"connectionloop"],
+      [174,"click",66,42,550,"doxiedrop"],[194,"move",79,56,550,null]],
+  };
+  await page.route("**/api/admin/analytics/replays/**",route=>route.fulfill({
+    json:{enabled:true,limited:false,rows:[{...sample,clip},{...sample,clip}]},
+  }));
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto("/admin/analytics/");
+  const press = (name:string)=>page.getByRole("button",{name,exact:true}).click({timeout:4000});
+  await press("Review replays");
+  await press("0:05 · Doxie Drop");
+  await press("Expand");
+  const modal = page.getByRole("dialog",{name:"Expanded replay"});
+  await expect(modal).toBeVisible();
+  await expect(modal.getByLabel("Replay position")).toHaveValue("56");
+  await expect(modal.locator(".replay-marks i")).toHaveCount(7);
+  await press("Next click");
+  await expect(modal.getByLabel("Replay position")).toHaveValue("66");
+  await press("Previous click");
+  await expect(modal.locator("[aria-current=step]")).toHaveText("0:05 · Doxie Drop");
+  await modal.getByLabel("Playback speed").selectOption("0.5");
+  await press("Skip idle time");
+  await expect(modal.getByRole("button",{name:"Skip idle time"})).toHaveAttribute("aria-pressed","true");
+  await modal.screenshot({path:"test-results/replay-expanded.png",animations:"disabled"});
+  await press("Click heatmap");
+  await expect(modal.getByText("14 total clicks")).toBeVisible();
+  await modal.getByLabel("Heatmap scope").selectOption("one");
+  await expect(modal.getByText("7 total clicks")).toBeVisible();
+  await expect(modal.locator(".replay-events button").first()).toHaveText("1 Doxie Drop 2");
+  await modal.getByRole("button",{name:/Product updates/}).click();
+  const map = modal.getByRole("region",{name:"Scroll through click heatmap"});
+  expect(await map.evaluate(el=>el.scrollTop)).toBeGreaterThan(200);
+  await expect(map.locator(".chosen")).toBeInViewport();
+  await modal.screenshot({path:"test-results/replay-spots.png"});
+  await page.keyboard.press("Escape");
+  await expect(modal).not.toBeVisible();
+  await press("Playback");
+  await expect(page.getByLabel("Replay position")).toHaveValue("56");
+  await expect(page.getByLabel("Playback speed")).toHaveValue("0.5");
+  for (const width of [375,320]) {
+    await page.setViewportSize({width,height:800});
+    const player = page.getByRole("region",{name:"Replay player"});
+    expect(await player.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await press("Expand");
+    await expect(modal).toBeVisible();
+    expect(await modal.evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true);
+    await modal.screenshot({path:"test-results/expanded-"+width+".png"});
+    await press("Exit expanded view");
+  }
+  await press("Expand");
+  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect(modal).toHaveCount(0);
+  await expect(page.locator(".replay-sheet")).toHaveCount(0);
+});

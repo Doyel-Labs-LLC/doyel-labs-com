@@ -1,5 +1,5 @@
 import art from "./replay-art.json";
-import type { Box, Clip, Frame } from "./replays";
+import { zones, type Box, type Clip, type Frame, type Replay } from "./replays";
 
 export interface Backdrop {
   file: string;
@@ -72,4 +72,65 @@ export function positionAt(track:ReturnType<typeof timeline>, tick:number) {
       x:mix(current.pointer.x,next.pointer.x),y:mix(current.pointer.y,next.pointer.y),
     } : current.pointer,
   };
+}
+
+// Use the page position for the spot name. The same product link can appear
+// in the catalog, updates or footer. Never derive labels from visitor text.
+export function spotLabel(layout:Backdrop,x:number,y:number) {
+  if (y*layout.height/100 < layout.header) return "Navigation";
+  const box = layout.boxes.find(([,l,t,w,h])=>x*10>=l && x*10<=l+w && y*10>=t && y*10<=t+h);
+  return box ? zones[box[0]] : "Between sections";
+}
+
+export function heatSpots(rows:Replay[],layout:Backdrop) {
+  type Spot = {x:number;y:number;total:number;label:string};
+  const cells = new Map<string,Spot[]>();
+  const aspect = layout.height/layout.width;
+  const radius = 3;
+  // Search adjacent cells so near-identical clicks across a grid boundary
+  // count together. Distances on both axes are percentages of page width.
+  for (const {clip} of rows) {
+    for (const frame of clip.frames) {
+      if (frame[1] !== "click") continue;
+      const {x,y} = project(clip,layout,frame);
+      const label = spotLabel(layout,x,y);
+      const col = Math.floor(x/radius);
+      const line = Math.floor(y*aspect/radius);
+      let nearest = radius;
+      let bin:Spot|undefined;
+      for (let i=col-1;i<=col+1;i++) {
+        for (let j=line-1;j<=line+1;j++) {
+          for (const other of cells.get(i+":"+j)??[]) {
+            const distance = Math.hypot(x-other.x,(y-other.y)*aspect);
+            if (other.label===label && distance<nearest) { bin=other; nearest=distance; }
+          }
+        }
+      }
+      bin ??= {x,y,total:0,label};
+      const oldKey = Math.floor(bin.x/radius)+":"+Math.floor(bin.y*aspect/radius);
+      bin.total++;
+      bin.x += (x-bin.x)/bin.total;
+      bin.y += (y-bin.y)/bin.total;
+      const key = Math.floor(bin.x/radius)+":"+Math.floor(bin.y*aspect/radius);
+      if (bin.total===1 || key!==oldKey) {
+        if (key!==oldKey) cells.set(oldKey,cells.get(oldKey)!.filter(spot=>spot!==bin));
+        const group=cells.get(key)??[];
+        group.push(bin);
+        cells.set(key,group);
+      }
+    }
+  }
+  return Array.from(cells.values()).flat().sort((a,b)=>b.total-a.total || a.y-b.y || a.x-b.x);
+}
+
+// Leave a brief pause after an action and two samples of lead-in before
+// the next action. Seeking always uses the original uncompressed clock.
+export function skipIdleTime(clip:Clip,tick:number) {
+  let last=0;
+  for (const [time] of clip.frames) {
+    if (time>tick) break;
+    last=time;
+  }
+  const next = clip.frames.find(f=>f[0]>tick)?.[0] ?? clip.duration;
+  return next-last>30 && tick-last>=8 ? Math.max(tick,next-3) : tick;
 }
