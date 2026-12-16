@@ -349,6 +349,8 @@ test("linked journey plays in order, shows goal clicks, filters the cohort and c
   await press("Click heatmap");
   await expect(panel.locator(".heat-point")).toHaveCount(1);
   await expect(panel.locator(".heat-sheet img")).toHaveAttribute("src",/^\/media\/replay\/pricing-/);
+  await expect(panel.getByRole("button",{name:"1 Request access 1",exact:true})).toBeVisible();
+  await expect(panel.getByText("1 total click",{exact:true})).toBeVisible();
   await page.evaluate(()=>dispatchEvent(new PageTransitionEvent("pagehide")));
   await expect(panel).toHaveCount(0);
 });

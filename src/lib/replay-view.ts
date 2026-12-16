@@ -98,7 +98,10 @@ export function heatSpots(rows:Replay[],layout:Backdrop) {
     for (const frame of clip.frames) {
       if (frame[1] !== "click") continue;
       const {x,y} = project(clip,layout,frame);
-      const label = spotLabel(layout,x,y);
+      // Product pages can place several actions inside one large section.
+      // Prefer their validated action ID. Keep studio spots grouped by section.
+      const action = frame[5];
+      const label = action && Object.hasOwn(product,clip.page) ? zones[action] : spotLabel(layout,x,y);
       const col = Math.floor(x/radius);
       const line = Math.floor(y*aspect/radius);
       let nearest = radius;

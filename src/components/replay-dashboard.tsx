@@ -12,6 +12,7 @@ const place = (row: Replay) => [row.region === "?" ? "" : row.region,
   row.country === "?" ? "" : labels.of(row.country)].filter(Boolean).join(", ") || "Unknown location";
 const time = (tick:number) => Math.floor(tick / 600) + ":" + String(Math.floor(tick / 10) % 60).padStart(2,"0");
 const clicks = (row: Replay) => row.clip.frames.filter(f => f[1] === "click");
+const clickCount = (count:number, prefix="") => count + " " + prefix + (count===1 ? "click" : "clicks");
 const pathOf = (row:Replay)=>[row.clip,...(row.steps??[])];
 const blank = {page:"", device:"", os:"", place:"", product:""};
 
@@ -88,7 +89,7 @@ function Library({rows}: {rows:Replay[]}) {
       <div className="replay-list" role="group" aria-label="Select a replay">
         {list.map((row,i) => <button key={rows.indexOf(row)} aria-pressed={i===selected} onClick={() => setSelected(i)}>
           <span className="spread"><b>{pages[row.clip.page]} · {time(pathOf(row).reduce((total,c)=>total+c.duration,0))}</b> {date.format(row.hour*3600000)} UTC</span>
-          <span>{row.device} · {row.os} · {pathOf(row).reduce((n,c)=>n+c.frames.filter(f=>f[1]==="click").length,0)} clicks</span>
+          <span>{row.device} · {row.os} · {clickCount(pathOf(row).reduce((n,c)=>n+c.frames.filter(f=>f[1]==="click").length,0))}</span>
           <span>{place(row)}</span>
           {row.steps && <b>→ {pages[row.steps[0].page]} · {row.steps.length+1} pages</b>}
         </button>)}
@@ -309,7 +310,7 @@ function Heat({rows,layout,onError}: {rows:Replay[];layout:Backdrop;onError:()=>
       </div>
     </div>
     {bins.length>0 && <div className="replay-log">
-      <div className="spread"><h4>Top click spots</h4><span>{bins.reduce((n,b)=>n+b.total,0)} total clicks</span></div>
+      <div className="spread"><h4>Top click spots</h4><span>{clickCount(bins.reduce((n,b)=>n+b.total,0),"total ")}</span></div>
       <div className="replay-events">
         {bins.slice(0,10).map((b,i)=><button key={i} className="export" aria-pressed={target===i} onClick={()=>jump(i)}>
           <span>{i+1}</span> {b.label} <strong>{b.total}</strong>
