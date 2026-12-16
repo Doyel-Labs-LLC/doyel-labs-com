@@ -38,6 +38,7 @@ test("product clicks rank by count, follow the main date range, clear on hide an
     if (period === "24h") return route.fulfill({ status: 503, json: { status: "unavailable" } });
     return route.fulfill({json: {
       from: window.from, to: window.to, period, collectionEnabled: true,
+      places: {limited: false, rows: []},
       rows: ["doxiedrop","routewage","connectionloop","bai"].map((product, i) => ({
         product, clicks: period === "30d" ? 0 : [2, 6, 0, 2][i], capped: false,
         trend: period === "30d" || i === 2 ? [] : [{ time: window.from, clicks: [2, 6, 0, 2][i] }],
@@ -45,7 +46,7 @@ test("product clicks rank by count, follow the main date range, clear on hide an
     }});
   });
   await page.goto("/admin/analytics/");
-  const panel = page.getByRole("region", { name: "Product clicks" });
+  const panel = page.getByRole("region", { name: "Product clicks", exact: true });
   await expect(panel.getByRole("row").nth(1)).toHaveText(/RouteWage660%/);
   await expect(panel.getByRole("row").last()).toHaveText(/Total10100%/);
   for (const width of [1280, 320]) {
@@ -60,6 +61,54 @@ test("product clicks rank by count, follow the main date range, clear on hide an
   await expect(page.getByRole("heading",{name:"Page views",exact:true})).toBeVisible();
   await select.selectOption("30d");
   await expect(panel.getByText(/No clicks recorded/)).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+  await expect(panel).toHaveCount(0);
+});
+
+test("product places compare cities, group states, export only selected results and clear on hide", async ({page}) => {
+  await intercept(page);
+  const rows = [
+    { country:"US", region:"Wyoming", city:"Casper", product:"connectionloop", clicks:5 },
+    { country:"US", region:"Wyoming", city:"Casper", product:"routewage", clicks:3 },
+    { country:"US", region:"Wyoming", city:"Green River", product:"routewage", clicks:2 },
+    { country:"US", region:"Kentucky", city:"Green River", product:"doxiedrop", clicks:4 },
+    { country:"?", region:"?", city:"?", product:"bai", clicks:1 },
+  ];
+  await page.route("**/api/admin/analytics/products/**", route => route.fulfill({json: {
+    from: window.from, to: window.to, period: "7d", collectionEnabled: true,
+    places: {limited:false, rows},
+    rows: ["doxiedrop","routewage","connectionloop","bai"].map((product, i) => ({
+      product, clicks: [4,5,5,1][i], capped: false, trend: [{ time: window.from, clicks:[4,5,5,1][i] }],
+    })),
+  }}));
+  await page.goto("/admin/analytics/");
+  const panel = page.getByRole("region", {name:"Product clicks by location"});
+  await expect(panel.getByText("15 recorded clicks · 4 cities")).toBeVisible();
+  await expect(panel.getByRole("rowheader", {name:"Unknown city, Unknown region, Unknown country"})).toBeVisible();
+  for (const width of [1320,320]) {
+    await page.setViewportSize({width,height:900});
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await panel.screenshot({path:"test-results/markets-" + width + ".png"});
+  }
+  await panel.getByText("By state or region", {exact:true}).click();
+  await expect(panel.getByText("15 recorded clicks · 3 states and regions")).toBeVisible();
+  await panel.getByLabel("State or region", {exact:true}).selectOption("Wyoming");
+  await expect(panel.getByText("10 recorded clicks · 1 state or region")).toBeVisible();
+  await panel.getByLabel("City", {exact:true}).selectOption("Casper");
+  await expect(panel.getByText("8 recorded clicks · 1 state or region")).toBeVisible();
+  await panel.getByText("By city", {exact:true}).click();
+  await panel.getByLabel("Product", {exact:true}).selectOption("ConnectionLoop");
+  await expect(panel.getByText("5 recorded clicks · 1 city")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await panel.getByRole("button",{name:"Download product-locations CSV"}).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain('"Casper, Wyoming, United States","5"');
+  expect(csv).not.toMatch(/Kentucky|Green River|RouteWage|Unknown city/);
+  await panel.getByLabel("State or region", {exact:true}).selectOption("Kentucky");
+  await expect(panel.getByLabel("City",{exact:true})).toHaveValue("");
+  await expect(panel.getByText("No recorded clicks match these filters.")).toBeVisible();
+  await panel.getByText("Reset filters").click();
+  await expect(panel.getByText("15 recorded clicks · 4 cities")).toBeVisible();
   await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
   await expect(panel).toHaveCount(0);
 });
@@ -83,6 +132,7 @@ test("filters combine within their sources, update totals, reset dependent citie
   ]}});
   await page.route("**/api/admin/analytics/products/**", route => route.fulfill({json: {
     from: window.from, to: window.to, period: "7d", collectionEnabled: true,
+    places: {limited: false, rows: []},
     rows: ["doxiedrop","routewage","connectionloop","bai"].map((product, i) => ({
       product, clicks: 4 + i * 3, capped: false, trend: [{ time: window.from, clicks: 4 + i * 3 }],
     })),

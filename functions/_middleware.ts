@@ -11,7 +11,7 @@ export const onRequest: PagesFunction<LocationEnv> = async (context) => {
     return handleLocationIngest(context.request, context.env, context.request.cf);
   }
   if (path.startsWith("/api/analytics/product-click")) {
-    return handleProductClick(context.request, context.env);
+    return handleProductClick(context.request, context.env, context.request.cf);
   }
   return context.next();
 };

@@ -6,6 +6,7 @@ import { isClickReport, type ClickReport } from "@/lib/product-clicks";
 import { products } from "@/lib/products";
 
 import { ExportCsv, number, percent } from "./report-tools";
+import { ProductPlaces } from "./product-places";
 import { intervalLabel } from "./traffic-trend";
 
 const productName = (key: string) => products.find(p => p.key === key)!.name;
@@ -47,7 +48,7 @@ export function ProductDashboard({ period }: { period: AnalyticsPreset }) {
 
   const report = typeof state === "object" ? state : null;
   const total = report?.rows.reduce((sum, row) => sum + row.clicks, 0) ?? 0;
-  return (
+  return (<>
     <section id="products" aria-labelledby="product-title" className="paper clicks">
       <div className="spread">
         <h2 id="product-title" className="font-display">Product clicks</h2>
@@ -95,5 +96,6 @@ export function ProductDashboard({ period }: { period: AnalyticsPreset }) {
       </details>}
       <p className="note">Since Dec 16, 2026 UTC · Catalog, updates and footer. Privacy settings can block clicks.</p>
     </section>
-  );
+    {report && <ProductPlaces report={report} />}
+  </>);
 }

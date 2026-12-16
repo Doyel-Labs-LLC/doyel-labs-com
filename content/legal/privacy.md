@@ -84,8 +84,12 @@ hourly. Cloudflare D1's built-in backups may retain deleted aggregates for up to
 When you follow a link to one of our four products, your browser sends only the
 product identifier to our website, without cookies or a referrer. We use these
 counts to understand interest in each product. We honor Global Privacy Control
-and Do Not Track for this measurement. We keep separate hourly totals by product
-in Cloudflare D1. We do not tie clicks to people, city counts or contact details.
+and Do Not Track for this measurement. Cloudflare provides the approximate country,
+state or region, and city for each click. VPNs and mobile networks can affect
+accuracy. We store hourly counts by product and place in Cloudflare D1. Missing
+locations are grouped as unknown. These counters contain no IP addresses, precise
+coordinates, or visitor IDs. We do not connect them to contact details or browsing
+histories. Only the owner can view the reports.
 We remove totals older than 31 days on the next recorded click. Cloudflare backups
 may retain deleted totals for up to 30 additional days.
 <!-- /location -->

@@ -12,7 +12,7 @@ export interface LocationEnv extends AnalyticsEnv {
   LOCATION_DB?: D1Database;
 }
 
-interface EdgeLocation {
+export interface EdgeLocation {
   country?: unknown;
   region?: unknown;
   city?: unknown;

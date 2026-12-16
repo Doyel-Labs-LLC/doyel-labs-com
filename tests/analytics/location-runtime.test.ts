@@ -101,18 +101,25 @@ async function runtime(t: TestContext, options: {
 
 const clickUrl = origin + "/api/analytics/product-click/";
 const productsUrl = origin + "/api/admin/analytics/products/";
-const clickSchema = () => readFile("migrations/location/0002_product_clicks.sql", "utf8");
+async function installClicks(db: NonNullable<Awaited<ReturnType<typeof runtime>>["db"]>) {
+  for (const name of ["0002_product_clicks", "0003_product_click_places"]) {
+    await db.prepare(await readFile(`migrations/location/${name}.sql`, "utf8")).run();
+  }
+}
 
 test("clicks are isolated, atomic hourly counts with bounded retention and owner-only reports", async t => {
   const h = await runtime(t);
   const db = h.db!;
-  await db.prepare(await clickSchema()).run();
+  await installClicks(db);
   const cols = await db.prepare("PRAGMA table_info(product_click_hourly)").all();
   assert.deepEqual(cols.results.map(row => row.name), ["bucket_hour", "product", "clicks"]);
   const seed = db.prepare("INSERT INTO product_click_hourly VALUES (?, ?, ?)");
   await seed.bind(hour() - 32 * 86400, "bai", 40).run();
   await seed.bind(hour() - 8 * 86400, "routewage", 7).run();
   await seed.bind(hour() - 2 * 86400, "connectionloop", 3).run();
+  const seedPlace = db.prepare("INSERT INTO product_click_places_hourly VALUES (?, ?, ?, ?, ?, ?)");
+  await seedPlace.bind(hour() - 32 * 86400, "bai", "US", "Ohio", "Columbus", 40).run();
+  await seedPlace.bind(hour() - 8 * 86400, "routewage", "CA", "Ontario", "Toronto", 7).run();
   const post = (key: string) => h.post({url: clickUrl, body: JSON.stringify({ product: key })});
   for (const r of await Promise.all(Array.from({length: 5}, () => post("doxiedrop")))) {
     assert.equal(r.status, 202);
@@ -127,6 +134,10 @@ test("clicks are isolated, atomic hourly counts with bounded retention and owner
     assert.match(response.headers.get("Cache-Control")!, /no-store/);
     const report = await response.json();
     assert.ok(isClickReport(report, period));
+    assert.deepEqual(report.places.rows.find(r => r.product === "doxiedrop"),
+      { product: "doxiedrop", country: "US", region: "Wyoming", city: "Casper", clicks: 5 });
+    assert.equal(report.places.rows.some(r => r.product === "routewage"), period === "30d");
+    assert.equal(report.places.rows.some(r => r.product === "connectionloop"), false);
     assert.equal(report.rows.find(r => r.product === "doxiedrop")?.trend.at(-1)?.clicks, 5);
     assert.deepEqual(Object.fromEntries(report.rows.map(r => [r.product, r.clicks])), {
       doxiedrop: 5, bai: 0, routewage: period === "30d" ? 7 : 0, connectionloop: period === "24h" ? 0 : 3,
@@ -138,6 +149,8 @@ test("clicks are isolated, atomic hourly counts with bounded retention and owner
   assert.equal((await post("routewage")).status, 202);
   const capped = await (await h.read(await token(), productsUrl)).json();
   assert.ok(isClickReport(capped, "7d"));
+  assert.equal(capped.places.rows.find(p => p.product === "bai")?.clicks, 1);
+  assert.equal(await db.prepare("SELECT * FROM product_click_places_hourly WHERE city='Columbus'").first(), null);
   assert.equal(capped.rows.find(r => r.product === "bai")?.capped, true);
   assert.equal((await h.read("", productsUrl)).status, 401);
   assert.equal((await h.read(await token({ email: "other@example.test" }), productsUrl)).status, 403);
@@ -145,9 +158,32 @@ test("clicks are isolated, atomic hourly counts with bounded retention and owner
   assert.equal((await h.read(await token(), productsUrl + "?period=year")).status, 400);
 });
 
+test("product places ignore browser location headers and omit identities, raw timestamps and unknown metadata", async t => {
+  const h = await runtime(t, {cf: { country: "XX", region: "", city: "", latitude: "secret" }});
+  const db = h.db!;
+  await installClicks(db);
+  const request = {url: clickUrl, body: '{"product":"routewage"}', headers: {
+    "CF-IPCity": "UntrustedCity", "CF-IPCountry": "GB", "CF-Connecting-IP": "192.0.2.1",
+    Cookie: "id=secret", "User-Agent": "secret", Referer: origin + "/?secret",
+  }};
+  assert.equal((await h.post(request)).status, 202);
+  const report = await (await h.read(await token(), productsUrl)).json();
+  assert.ok(isClickReport(report, "7d"));
+  assert.deepEqual(report.places, {limited: false, rows: [
+    {product:"routewage", country:"?", region:"?", city:"?", clicks:1},
+  ]});
+  assert.equal(isClickReport({...report, places: {limited:false, rows:[{...report.places.rows[0], clicks: 2}]}}, "7d"), false);
+  assert.deepEqual((await db.prepare("PRAGMA table_info(product_click_places_hourly)").all()).results.map(r => r.name),
+    ["bucket_hour", "product", "country", "region", "city", "clicks"]);
+  await db.prepare("INSERT INTO product_click_hourly VALUES (?, 'bai', 250)").bind(hour()).run();
+  await db.prepare("INSERT INTO product_click_places_hourly VALUES (?, 'bai', 'US', 'Ohio', 'Columbus', 250)").bind(hour()).run();
+  assert.equal((await h.post({...request, body:'{"product":"bai"}'})).status, 429);
+  assert.equal((await db.prepare("SELECT SUM(clicks) AS n FROM product_click_places_hourly WHERE product='bai'").first())!.n, 250);
+});
+
 test("public click intake rejects invalid data, alternate origins, prefetch and privacy opt-outs", async t => {
   const h = await runtime(t);
-  await h.db!.prepare(await clickSchema()).run();
+  await installClicks(h.db!);
   const url = clickUrl;
   const body = '{"product":"routewage"}';
   for (const value of ["{}", '{"product":"other"}', '{"product":"bai","city":"Casper"}', " ".repeat(512) + body]) {
@@ -160,6 +196,7 @@ test("public click intake rejects invalid data, alternate origins, prefetch and 
   assert.equal((await h.post({ url, body, headers: { Purpose: "prefetch" } })).status, 400);
   assert.equal((await h.post({ url, method: "GET" })).status, 405);
   assert.equal(await h.db!.prepare("SELECT * FROM product_click_hourly").first(), null);
+  assert.equal(await h.db!.prepare("SELECT * FROM product_click_places_hourly").first(), null);
 });
 
 test("native D1 stores hourly aggregates only; repeated UPSERT and new geographic buckets spend one admission each", async (t) => {
